@@ -289,6 +289,39 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
+  testWidgets('fix balance dialog closes without crashing', (t) async {
+    await pump(
+      t,
+      const AccountDetailScreen(accountId: 'a1'),
+      const Locale('en'),
+      size: const Size(390, 844),
+    );
+    for (final button in ['Cancel', 'Save']) {
+      await t.tap(find.byIcon(Icons.tune));
+      await t.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsOneWidget);
+      await t.tap(find.text(button));
+      await t.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(t.takeException(), isNull);
+    }
+  });
+
+  testWidgets('change amount dialog closes without crashing', (t) async {
+    await pump(
+      t,
+      const RecurringEditorScreen(paymentId: 'r1'),
+      const Locale('en'),
+      size: const Size(390, 844),
+    );
+    await t.tap(find.text('Change amount'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Cancel'));
+    await t.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(t.takeException(), isNull);
+  });
+
   testWidgets('timeline shows entries and the confirm card', (t) async {
     await pump(t, const TimelineScreen(), const Locale('en'));
     expect(find.text('Supermarket'), findsOneWidget);

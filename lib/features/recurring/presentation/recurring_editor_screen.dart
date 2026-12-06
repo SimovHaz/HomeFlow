@@ -9,6 +9,7 @@ import '../../../core/widgets/date_label.dart';
 import '../../../core/widgets/labels.dart';
 import '../../../core/widgets/profile_avatar.dart';
 import '../../../core/widgets/section_header.dart';
+import '../../../core/widgets/text_controller_scope.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../accounts/data/account_repository.dart';
 import '../../categories/data/category_repository.dart';
@@ -183,66 +184,67 @@ class _RecurringEditorScreenState extends ConsumerState<RecurringEditorScreen> {
   Future<void> _changeAmount(RecurringPayment p, int current) async {
     final l10n = AppLocalizations.of(context);
     final currency = ref.read(currencyProvider);
-    final controller = TextEditingController(text: Money.toInput(current));
     var from = p.status == RecurringStatus.active
         ? p.nextDueDate
         : Dates.day(DateTime.now());
     final result = await showDialog<(int, DateTime)>(
       context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setDialog) => AlertDialog(
-          title: Text(l10n.changeAmount),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              TextField(
-                controller: controller,
-                autofocus: true,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
+      builder: (context) => TextControllerScope(
+        initialText: Money.toInput(current),
+        builder: (context, controller) => StatefulBuilder(
+          builder: (context, setDialog) => AlertDialog(
+            title: Text(l10n.changeAmount),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                TextField(
+                  controller: controller,
+                  autofocus: true,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  decoration: InputDecoration(
+                    labelText: l10n.newAmount,
+                    suffixText: currency,
+                    border: const OutlineInputBorder(),
+                  ),
                 ),
-                decoration: InputDecoration(
-                  labelText: l10n.newAmount,
-                  suffixText: currency,
-                  border: const OutlineInputBorder(),
+                const SizedBox(height: 12),
+                Text(l10n.effectiveFrom),
+                const SizedBox(height: 4),
+                ActionChip(
+                  avatar: const Icon(Icons.event, size: 18),
+                  label: Text(shortDate(context, from)),
+                  onPressed: () async {
+                    final d = await _pickDate(from);
+                    if (d != null) setDialog(() => from = d);
+                  },
                 ),
+                const SizedBox(height: 8),
+                Text(
+                  l10n.changeAmountHelp,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: Text(l10n.cancel),
               ),
-              const SizedBox(height: 12),
-              Text(l10n.effectiveFrom),
-              const SizedBox(height: 4),
-              ActionChip(
-                avatar: const Icon(Icons.event, size: 18),
-                label: Text(shortDate(context, from)),
-                onPressed: () async {
-                  final d = await _pickDate(from);
-                  if (d != null) setDialog(() => from = d);
+              FilledButton(
+                onPressed: () {
+                  final v = Money.parseMinor(controller.text);
+                  if (v != null) Navigator.of(context).pop((v, from));
                 },
-              ),
-              const SizedBox(height: 8),
-              Text(
-                l10n.changeAmountHelp,
-                style: Theme.of(context).textTheme.bodySmall,
+                child: Text(l10n.save),
               ),
             ],
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text(l10n.cancel),
-            ),
-            FilledButton(
-              onPressed: () {
-                final v = Money.parseMinor(controller.text);
-                if (v != null) Navigator.of(context).pop((v, from));
-              },
-              child: Text(l10n.save),
-            ),
-          ],
         ),
       ),
     );
-    controller.dispose();
     final hid = ref.read(householdIdProvider);
     if (result == null || hid == null) return;
     await ref

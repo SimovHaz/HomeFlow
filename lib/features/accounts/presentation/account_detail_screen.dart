@@ -6,6 +6,7 @@ import '../../../core/household_scope.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/widgets/date_label.dart';
 import '../../../core/widgets/labels.dart';
+import '../../../core/widgets/text_controller_scope.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../auth/data/auth_repository.dart';
@@ -179,56 +180,55 @@ class AccountDetailScreen extends ConsumerWidget {
   ) async {
     final l10n = AppLocalizations.of(context);
     final currency = ref.read(currencyProvider);
-    final controller = TextEditingController(
-      text: Money.toInput(account.balanceMinor.abs())
-          .replaceFirst(RegExp('^'), account.balanceMinor < 0 ? '-' : ''),
-    );
     final value = await showDialog<int>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.adjustBalance),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(l10n.adjustBalanceHelp),
-            const SizedBox(height: 12),
-            TextField(
-              controller: controller,
-              autofocus: true,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-                signed: true,
+      builder: (context) => TextControllerScope(
+        initialText: Money.toInput(account.balanceMinor.abs())
+            .replaceFirst(RegExp('^'), account.balanceMinor < 0 ? '-' : ''),
+        builder: (context, controller) => AlertDialog(
+          title: Text(l10n.adjustBalance),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l10n.adjustBalanceHelp),
+              const SizedBox(height: 12),
+              TextField(
+                controller: controller,
+                autofocus: true,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                  signed: true,
+                ),
+                decoration: InputDecoration(
+                  labelText: l10n.actualBalance,
+                  suffixText: currency,
+                  border: const OutlineInputBorder(),
+                ),
               ),
-              decoration: InputDecoration(
-                labelText: l10n.actualBalance,
-                suffixText: currency,
-                border: const OutlineInputBorder(),
-              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(l10n.cancel),
+            ),
+            FilledButton(
+              onPressed: () =>
+                  Navigator.of(context)
+                      .pop(Money.parseSignedMinor(controller.text)),
+              child: Text(l10n.save),
             ),
           ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () =>
-                Navigator.of(context)
-                    .pop(Money.parseSignedMinor(controller.text)),
-            child: Text(l10n.save),
-          ),
-        ],
       ),
     );
-    controller.dispose();
-    if (value == null) return;
-    final delta = value - account.balanceMinor;
+    final delta = value == null ? 0 : value - account.balanceMinor;
+    if (delta == 0) return;
     final hid = ref.read(householdIdProvider);
     final uid = ref.read(authRepositoryProvider).currentUser?.uid;
     final profileId = ref.read(activeProfileProvider)?.id;
-    if (delta == 0 || hid == null || uid == null || profileId == null) return;
+    if (hid == null || uid == null || profileId == null) return;
     ref
         .read(transactionRepositoryProvider)
         .add(
