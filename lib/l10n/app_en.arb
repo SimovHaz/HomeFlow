@@ -87,5 +87,273 @@
   "joinHousehold": "Join",
   "inviteCodeLabel": "Invite code",
   "inviteCodeInvalid": "Enter the 6-character code",
-  "joinAction": "Join household"
+  "joinAction": "Join household",
+  "accountKindBank": "Bank",
+  "accountKindCash": "Cash",
+  "accountKindSavings": "Savings",
+  "accountLabel": "Account",
+  "accountNameHint": "e.g. Joint account, My wallet",
+  "accountNameLabel": "Account name",
+  "activeCount": "{count, plural, =0{None yet} =1{1 active} other{{count} active}}",
+  "@activeCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "actualBalance": "Actual balance",
+  "addAccount": "Add account",
+  "addEntry": "Add",
+  "addFirstEntry": "Add the first one",
+  "addNeedHint": "Add an item, e.g. \"2 milk\"",
+  "addScheduled": "New payment",
+  "adjustBalance": "Adjust balance",
+  "adjustBalanceHelp": "Enter what the account really holds. The difference is recorded as an adjustment.",
+  "adjustShort": "Adjust",
+  "amountHistory": "Amount history",
+  "amountLabel": "Amount",
+  "archive": "Archive",
+  "archivedAccounts": "{count, plural, =1{1 archived account} other{{count} archived accounts}}",
+  "@archivedAccounts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "balanceChanges": "Balance changes",
+  "belongsTo": "Belongs to",
+  "boughtItem": "Bought: {name}",
+  "@boughtItem": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "byAccount": "Spending by account",
+  "byCategory": "By category",
+  "byParent": "By parent",
+  "cancel": "Cancel",
+  "cashVsCard": "Cash vs card",
+  "catEatingOut": "Eating out",
+  "catGroceries": "Groceries",
+  "catHealth": "Health",
+  "catHousing": "Housing",
+  "catKids": "Kids",
+  "catLeisure": "Leisure",
+  "catOther": "Other",
+  "catSubscriptions": "Subscriptions",
+  "catTransport": "Transport",
+  "catUtilities": "Utilities",
+  "categoryLabel": "Category",
+  "changeAmount": "Change amount",
+  "changeAmountHelp": "Payments before this date keep their old amount.",
+  "clear": "Clear",
+  "comingUp": "Coming up",
+  "comparedToLastMonth": "{diff} vs last month ({before})",
+  "@comparedToLastMonth": {
+    "placeholders": {
+      "diff": {
+        "type": "String"
+      },
+      "before": {
+        "type": "String"
+      }
+    }
+  },
+  "confirm": "Confirm",
+  "currentBalance": "Current balance",
+  "currentBalanceHelp": "What the account holds today",
+  "dateLabel": "Date",
+  "delete": "Delete",
+  "deleteScheduledBody": "The schedule is removed. Payments already recorded stay in the timeline.",
+  "deleteScheduledTitle": "Delete this scheduled payment?",
+  "deleteTxnBody": "The account balance will be updated.",
+  "deleteTxnTitle": "Delete this entry?",
+  "edit": "Edit",
+  "editAccount": "Edit account",
+  "editScheduled": "Scheduled payment",
+  "effectiveFrom": "Effective from",
+  "endDate": "End date",
+  "estimatedPrice": "Estimated price (each)",
+  "estimatedTotal": "About {amount} in total",
+  "@estimatedTotal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "filterAccount": "Account",
+  "filterMonth": "Month",
+  "filterParent": "Parent",
+  "filterType": "Type",
+  "freqEveryNMonths": "Every {count} months",
+  "@freqEveryNMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "freqEveryNWeeks": "Every {count} weeks",
+  "@freqEveryNWeeks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "freqMonthly": "Monthly",
+  "freqQuarterly": "Quarterly",
+  "freqWeekly": "Weekly",
+  "freqYearly": "Yearly",
+  "frequencyLabel": "How often",
+  "fromAccount": "From",
+  "fromDate": "from {date}",
+  "@fromDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "history": "History",
+  "intoAccount": "Into",
+  "manualShort": "to confirm",
+  "methodBankTransfer": "Transfer",
+  "methodCard": "Card",
+  "methodCash": "Cash",
+  "methodLabel": "Paid with",
+  "needsConnection": "This needs an internet connection. Try again in a moment.",
+  "needsEmpty": "Nothing to buy. Add what the home needs above.",
+  "net": "Balance",
+  "newAmount": "New amount",
+  "next30Days": "Next 30 days",
+  "nextOn": "next {date}",
+  "@nextOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "nextPayment": "Next: {name} {amount}, {when}",
+  "@nextPayment": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "noAccountsHint": "Add your accounts (bank, cash wallet, joint account) to start recording.",
+  "noAccountsYet": "No accounts yet",
+  "noDataThisMonth": "Nothing recorded this month.",
+  "noEndDate": "None",
+  "noMatches": "No entries match these filters.",
+  "noScheduledHint": "Rent, internet, insurance… Add them once and they're recorded for you.",
+  "notTracked": "Not tracked",
+  "noteHint": "Note (optional)",
+  "nothingYet": "Nothing yet",
+  "now": "Now",
+  "occasional": "Occasional",
+  "optional": "Optional",
+  "paidFrom": "Paid from",
+  "parentLabel": "Parent",
+  "parentSpent": "{name} spent",
+  "@parentSpent": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "parentTook": "{name} took",
+  "@parentTook": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pastPayments": "Past payments",
+  "pause": "Pause",
+  "purchasedCount": "{count, plural, =1{1 bought} other{{count} bought}}",
+  "@purchasedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quantity": "Quantity",
+  "recordAutomatically": "Record automatically",
+  "recordAutomaticallyOff": "You confirm each payment when it's due.",
+  "recordAutomaticallyOn": "Recorded on the due date, next time the app opens.",
+  "recordExpense": "Record expense",
+  "recordedFromSchedule": "Recorded from a scheduled payment",
+  "responsible": "Responsible",
+  "resume": "Resume",
+  "sameAsLastMonth": "Same as last month",
+  "savedEntry": "Saved",
+  "scheduled": "Scheduled",
+  "scheduledNameHint": "e.g. Rent, Internet",
+  "scheduledNameLabel": "Name",
+  "scheduledPayments": "Scheduled payments",
+  "scheduledVsOccasional": "Scheduled vs occasional",
+  "sharedAccount": "Shared",
+  "skip": "Skip",
+  "spendingTrend": "Spending over 6 months",
+  "spentAmount": "{amount} spent",
+  "@spentAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "startDate": "Start date",
+  "statusActive": "Active",
+  "statusCancelled": "Stopped",
+  "statusEnded": "Ended",
+  "statusPaused": "Paused",
+  "stop": "Stop",
+  "stopScheduledBody": "No more payments will be recorded. Past payments stay in the timeline.",
+  "stopScheduledTitle": "Stop this payment?",
+  "stoppedSection": "Stopped or ended",
+  "takenInto": "Put into",
+  "timelineEmpty": "Your shared timeline is empty. Tap + to record an expense in a few taps.",
+  "toAccountLabel": "To",
+  "toConfirm": "To confirm",
+  "today": "Today",
+  "tomorrow": "Tomorrow",
+  "totalBalance": "Total across accounts",
+  "totalIncoming": "Came in",
+  "totalSpent": "Spent this month",
+  "totalTaken": "Taken",
+  "txAdjustment": "Adjustment",
+  "typeLabel": "Type",
+  "unarchive": "Restore",
+  "uncategorized": "No category",
+  "undo": "Undo",
+  "unspecified": "Not set",
+  "upcomingThisMonth": "Still to pay this month",
+  "vsLastMonth": "{percent}% vs last month",
+  "@vsLastMonth": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "whoLabel": "Who",
+  "yesterday": "Yesterday"
 }

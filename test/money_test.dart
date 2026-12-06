@@ -18,4 +18,13 @@ void main() {
       expect(Money.parseMinor('-5'), isNull);
     });
   });
+
+  test('toInput and signed parsing', () {
+    expect(Money.toInput(2000), '20');
+    expect(Money.toInput(1205), '12,05');
+    expect(Money.toInput(1205, decimalSeparator: '.'), '12.05');
+    expect(Money.parseSignedMinor('-12,5'), -1250);
+    expect(Money.parseSignedMinor('0'), 0);
+    expect(Money.parseSignedMinor('x'), isNull);
+  });
 }

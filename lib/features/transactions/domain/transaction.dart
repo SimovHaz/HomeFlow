@@ -23,6 +23,8 @@ enum TxType {
 
 enum PaymentMethod { cash, card, bankTransfer }
 
+enum MoneyFlow { incoming, outgoing, internal }
+
 /// Where a transaction came from.
 enum TxSource { manual, recurring, need }
 
@@ -67,6 +69,48 @@ class Txn {
   final TxSource source;
   final String? recurringPaymentId;
   final String? needId;
+
+  Txn copyWith({
+    String? id,
+    TxType? type,
+    int? amountMinor,
+    String? accountId,
+    String? Function()? toAccountId,
+    String? profileId,
+    String? Function()? categoryId,
+    PaymentMethod? Function()? paymentMethod,
+    String? note,
+    DateTime? occurredAt,
+    String? createdByUid,
+  }) => Txn(
+    id: id ?? this.id,
+    type: type ?? this.type,
+    amountMinor: amountMinor ?? this.amountMinor,
+    accountId: accountId ?? this.accountId,
+    toAccountId: toAccountId != null ? toAccountId() : this.toAccountId,
+    profileId: profileId ?? this.profileId,
+    categoryId: categoryId != null ? categoryId() : this.categoryId,
+    paymentMethod: paymentMethod != null ? paymentMethod() : this.paymentMethod,
+    note: note ?? this.note,
+    occurredAt: occurredAt ?? this.occurredAt,
+    createdByUid: createdByUid ?? this.createdByUid,
+    source: source,
+    recurringPaymentId: recurringPaymentId,
+    needId: needId,
+  );
+
+  /// Money direction from the household's point of view.
+  MoneyFlow get flow => switch (type) {
+    TxType.expense => MoneyFlow.outgoing,
+    TxType.deposit => MoneyFlow.incoming,
+    TxType.adjustment =>
+      amountMinor >= 0 ? MoneyFlow.incoming : MoneyFlow.outgoing,
+    // Taken into another tracked account: internal. Taken out of the tracked
+    // accounts entirely: it leaves, but it's still not an expense.
+    TxType.withdrawal =>
+      toAccountId == null ? MoneyFlow.outgoing : MoneyFlow.internal,
+    TxType.transfer => MoneyFlow.internal,
+  };
 
   /// Returns a description of what's wrong, or null if valid.
   String? validate() {

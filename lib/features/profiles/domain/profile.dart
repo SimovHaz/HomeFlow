@@ -82,6 +82,7 @@ class Profile {
     'avatar': avatar,
     'color': color,
     'pinLength': pinLength,
+    'ownerUid': ownerUid,
   };
 
   factory Profile.fromJson(String id, Json json) => Profile(
@@ -89,6 +90,7 @@ class Profile {
     name: json['name'] as String? ?? '',
     avatar: json['avatar'] as String? ?? '🙂',
     color: readInt(json['color'], 0xFF2E7D6B),
+    ownerUid: json['ownerUid'] as String?,
     pinLength: (json['pinLength'] as num?)?.toInt(),
   );
 }

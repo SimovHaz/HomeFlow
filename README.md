@@ -45,7 +45,8 @@ households/{hid}                    name, currency, memberUids[], joinCode
   members/{uid}                     Firebase Auth user with access (+ last profile used)
   profiles/{pid}                    parent: name, avatar, color, ownerUid, pinLength
   profileSecrets/{pid}              salted PBKDF2 PIN hash, verified on device
-  accounts/{aid}                    name, kind, ownerProfileId|null (shared), balanceMinor
+  accounts/{aid}                    name, kind, ownerProfileId|null (shared), balanceMinor,
+                                    openingBalanceMinor (not a ledger entry)
   categories/{cid}                  name, emoji, color (seeded on creation)
   transactions/{tid}                type, amountMinor, accountId, toAccountId,
                                     profileId, categoryId, paymentMethod, occurredAt,
@@ -82,6 +83,25 @@ Key rules the code relies on:
   transaction, so a duplicate write is rejected along with its balance
   increment. Tradeoff: a payment is recorded the next time either parent opens
   the app, not exactly at midnight on the due date.
+
+## What's in the app
+
+- **Timeline** (home): shared entries grouped by day, filters by parent,
+  account, type and month, "coming up" scheduled payments, and manual payments
+  waiting for a tap to confirm.
+- **Quick add** (centre +): expense / money taken / money added / transfer,
+  preset amounts plus the amounts you use most, keypad, and per-phone memory
+  of the last account, payment method and category. Undo from the snackbar.
+- **Accounts**: shared and per-parent accounts with balances, history, quick
+  actions, balance adjustment, archive.
+- **Scheduled payments** (from the timeline and accounts): frequency, start/end,
+  auto-record or confirm, amount changes with an effective date (history kept),
+  pause / resume / stop.
+- **Needs**: shared checklist ("2 milk" sets the quantity); ticking an item
+  offers to record the expense.
+- **Reports**: month picker, totals vs last month, 6-month trend, by category
+  (tap to see entries), by parent, cash vs card, scheduled vs occasional, by
+  account, balance changes, still to pay this month.
 
 ## First-time setup
 

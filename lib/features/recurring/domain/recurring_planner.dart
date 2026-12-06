@@ -56,7 +56,7 @@ RecurringPlan planDueOccurrences({
     return RecurringPlan(
       occurrences: const [],
       nextDueDate: payment.nextDueDate,
-      finished: payment.status == RecurringStatus.cancelled,
+      finished: payment.status != RecurringStatus.paused,
     );
   }
 

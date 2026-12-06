@@ -179,4 +179,525 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get joinAction => 'Join household';
+
+  @override
+  String get accountKindBank => 'Bank';
+
+  @override
+  String get accountKindCash => 'Cash';
+
+  @override
+  String get accountKindSavings => 'Savings';
+
+  @override
+  String get accountLabel => 'Account';
+
+  @override
+  String get accountNameHint => 'e.g. Joint account, My wallet';
+
+  @override
+  String get accountNameLabel => 'Account name';
+
+  @override
+  String activeCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count active',
+      one: '1 active',
+      zero: 'None yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get actualBalance => 'Actual balance';
+
+  @override
+  String get addAccount => 'Add account';
+
+  @override
+  String get addEntry => 'Add';
+
+  @override
+  String get addFirstEntry => 'Add the first one';
+
+  @override
+  String get addNeedHint => 'Add an item, e.g. \"2 milk\"';
+
+  @override
+  String get addScheduled => 'New payment';
+
+  @override
+  String get adjustBalance => 'Adjust balance';
+
+  @override
+  String get adjustBalanceHelp =>
+      'Enter what the account really holds. The difference is recorded as an adjustment.';
+
+  @override
+  String get adjustShort => 'Adjust';
+
+  @override
+  String get amountHistory => 'Amount history';
+
+  @override
+  String get amountLabel => 'Amount';
+
+  @override
+  String get archive => 'Archive';
+
+  @override
+  String archivedAccounts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count archived accounts',
+      one: '1 archived account',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get balanceChanges => 'Balance changes';
+
+  @override
+  String get belongsTo => 'Belongs to';
+
+  @override
+  String boughtItem(String name) {
+    return 'Bought: $name';
+  }
+
+  @override
+  String get byAccount => 'Spending by account';
+
+  @override
+  String get byCategory => 'By category';
+
+  @override
+  String get byParent => 'By parent';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get cashVsCard => 'Cash vs card';
+
+  @override
+  String get catEatingOut => 'Eating out';
+
+  @override
+  String get catGroceries => 'Groceries';
+
+  @override
+  String get catHealth => 'Health';
+
+  @override
+  String get catHousing => 'Housing';
+
+  @override
+  String get catKids => 'Kids';
+
+  @override
+  String get catLeisure => 'Leisure';
+
+  @override
+  String get catOther => 'Other';
+
+  @override
+  String get catSubscriptions => 'Subscriptions';
+
+  @override
+  String get catTransport => 'Transport';
+
+  @override
+  String get catUtilities => 'Utilities';
+
+  @override
+  String get categoryLabel => 'Category';
+
+  @override
+  String get changeAmount => 'Change amount';
+
+  @override
+  String get changeAmountHelp =>
+      'Payments before this date keep their old amount.';
+
+  @override
+  String get clear => 'Clear';
+
+  @override
+  String get comingUp => 'Coming up';
+
+  @override
+  String comparedToLastMonth(String diff, String before) {
+    return '$diff vs last month ($before)';
+  }
+
+  @override
+  String get confirm => 'Confirm';
+
+  @override
+  String get currentBalance => 'Current balance';
+
+  @override
+  String get currentBalanceHelp => 'What the account holds today';
+
+  @override
+  String get dateLabel => 'Date';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get deleteScheduledBody =>
+      'The schedule is removed. Payments already recorded stay in the timeline.';
+
+  @override
+  String get deleteScheduledTitle => 'Delete this scheduled payment?';
+
+  @override
+  String get deleteTxnBody => 'The account balance will be updated.';
+
+  @override
+  String get deleteTxnTitle => 'Delete this entry?';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get editAccount => 'Edit account';
+
+  @override
+  String get editScheduled => 'Scheduled payment';
+
+  @override
+  String get effectiveFrom => 'Effective from';
+
+  @override
+  String get endDate => 'End date';
+
+  @override
+  String get estimatedPrice => 'Estimated price (each)';
+
+  @override
+  String estimatedTotal(String amount) {
+    return 'About $amount in total';
+  }
+
+  @override
+  String get filterAccount => 'Account';
+
+  @override
+  String get filterMonth => 'Month';
+
+  @override
+  String get filterParent => 'Parent';
+
+  @override
+  String get filterType => 'Type';
+
+  @override
+  String freqEveryNMonths(int count) {
+    return 'Every $count months';
+  }
+
+  @override
+  String freqEveryNWeeks(int count) {
+    return 'Every $count weeks';
+  }
+
+  @override
+  String get freqMonthly => 'Monthly';
+
+  @override
+  String get freqQuarterly => 'Quarterly';
+
+  @override
+  String get freqWeekly => 'Weekly';
+
+  @override
+  String get freqYearly => 'Yearly';
+
+  @override
+  String get frequencyLabel => 'How often';
+
+  @override
+  String get fromAccount => 'From';
+
+  @override
+  String fromDate(String date) {
+    return 'from $date';
+  }
+
+  @override
+  String get history => 'History';
+
+  @override
+  String get intoAccount => 'Into';
+
+  @override
+  String get manualShort => 'to confirm';
+
+  @override
+  String get methodBankTransfer => 'Transfer';
+
+  @override
+  String get methodCard => 'Card';
+
+  @override
+  String get methodCash => 'Cash';
+
+  @override
+  String get methodLabel => 'Paid with';
+
+  @override
+  String get needsConnection =>
+      'This needs an internet connection. Try again in a moment.';
+
+  @override
+  String get needsEmpty => 'Nothing to buy. Add what the home needs above.';
+
+  @override
+  String get net => 'Balance';
+
+  @override
+  String get newAmount => 'New amount';
+
+  @override
+  String get next30Days => 'Next 30 days';
+
+  @override
+  String nextOn(String date) {
+    return 'next $date';
+  }
+
+  @override
+  String nextPayment(String name, String amount, String when) {
+    return 'Next: $name $amount, $when';
+  }
+
+  @override
+  String get noAccountsHint =>
+      'Add your accounts (bank, cash wallet, joint account) to start recording.';
+
+  @override
+  String get noAccountsYet => 'No accounts yet';
+
+  @override
+  String get noDataThisMonth => 'Nothing recorded this month.';
+
+  @override
+  String get noEndDate => 'None';
+
+  @override
+  String get noMatches => 'No entries match these filters.';
+
+  @override
+  String get noScheduledHint =>
+      'Rent, internet, insurance… Add them once and they\'re recorded for you.';
+
+  @override
+  String get notTracked => 'Not tracked';
+
+  @override
+  String get noteHint => 'Note (optional)';
+
+  @override
+  String get nothingYet => 'Nothing yet';
+
+  @override
+  String get now => 'Now';
+
+  @override
+  String get occasional => 'Occasional';
+
+  @override
+  String get optional => 'Optional';
+
+  @override
+  String get paidFrom => 'Paid from';
+
+  @override
+  String get parentLabel => 'Parent';
+
+  @override
+  String parentSpent(String name) {
+    return '$name spent';
+  }
+
+  @override
+  String parentTook(String name) {
+    return '$name took';
+  }
+
+  @override
+  String get pastPayments => 'Past payments';
+
+  @override
+  String get pause => 'Pause';
+
+  @override
+  String purchasedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bought',
+      one: '1 bought',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get quantity => 'Quantity';
+
+  @override
+  String get recordAutomatically => 'Record automatically';
+
+  @override
+  String get recordAutomaticallyOff =>
+      'You confirm each payment when it\'s due.';
+
+  @override
+  String get recordAutomaticallyOn =>
+      'Recorded on the due date, next time the app opens.';
+
+  @override
+  String get recordExpense => 'Record expense';
+
+  @override
+  String get recordedFromSchedule => 'Recorded from a scheduled payment';
+
+  @override
+  String get responsible => 'Responsible';
+
+  @override
+  String get resume => 'Resume';
+
+  @override
+  String get sameAsLastMonth => 'Same as last month';
+
+  @override
+  String get savedEntry => 'Saved';
+
+  @override
+  String get scheduled => 'Scheduled';
+
+  @override
+  String get scheduledNameHint => 'e.g. Rent, Internet';
+
+  @override
+  String get scheduledNameLabel => 'Name';
+
+  @override
+  String get scheduledPayments => 'Scheduled payments';
+
+  @override
+  String get scheduledVsOccasional => 'Scheduled vs occasional';
+
+  @override
+  String get sharedAccount => 'Shared';
+
+  @override
+  String get skip => 'Skip';
+
+  @override
+  String get spendingTrend => 'Spending over 6 months';
+
+  @override
+  String spentAmount(String amount) {
+    return '$amount spent';
+  }
+
+  @override
+  String get startDate => 'Start date';
+
+  @override
+  String get statusActive => 'Active';
+
+  @override
+  String get statusCancelled => 'Stopped';
+
+  @override
+  String get statusEnded => 'Ended';
+
+  @override
+  String get statusPaused => 'Paused';
+
+  @override
+  String get stop => 'Stop';
+
+  @override
+  String get stopScheduledBody =>
+      'No more payments will be recorded. Past payments stay in the timeline.';
+
+  @override
+  String get stopScheduledTitle => 'Stop this payment?';
+
+  @override
+  String get stoppedSection => 'Stopped or ended';
+
+  @override
+  String get takenInto => 'Put into';
+
+  @override
+  String get timelineEmpty =>
+      'Your shared timeline is empty. Tap + to record an expense in a few taps.';
+
+  @override
+  String get toAccountLabel => 'To';
+
+  @override
+  String get toConfirm => 'To confirm';
+
+  @override
+  String get today => 'Today';
+
+  @override
+  String get tomorrow => 'Tomorrow';
+
+  @override
+  String get totalBalance => 'Total across accounts';
+
+  @override
+  String get totalIncoming => 'Came in';
+
+  @override
+  String get totalSpent => 'Spent this month';
+
+  @override
+  String get totalTaken => 'Taken';
+
+  @override
+  String get txAdjustment => 'Adjustment';
+
+  @override
+  String get typeLabel => 'Type';
+
+  @override
+  String get unarchive => 'Restore';
+
+  @override
+  String get uncategorized => 'No category';
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String get unspecified => 'Not set';
+
+  @override
+  String get upcomingThisMonth => 'Still to pay this month';
+
+  @override
+  String vsLastMonth(String percent) {
+    return '$percent% vs last month';
+  }
+
+  @override
+  String get whoLabel => 'Who';
+
+  @override
+  String get yesterday => 'Yesterday';
 }

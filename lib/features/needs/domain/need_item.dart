@@ -26,6 +26,28 @@ class NeedItem {
 
   bool get purchased => purchasedAt != null;
 
+  /// Estimated total for the quantity, if a price was given.
+  int? get estimatedTotalMinor =>
+      estimatedPriceMinor == null ? null : estimatedPriceMinor! * quantity;
+
+  NeedItem copyWith({
+    String? name,
+    int? quantity,
+    int? Function()? estimatedPriceMinor,
+    String? Function()? categoryId,
+  }) => NeedItem(
+    id: id,
+    name: name ?? this.name,
+    quantity: quantity ?? this.quantity,
+    estimatedPriceMinor: estimatedPriceMinor != null
+        ? estimatedPriceMinor()
+        : this.estimatedPriceMinor,
+    categoryId: categoryId != null ? categoryId() : this.categoryId,
+    purchasedAt: purchasedAt,
+    purchasedByProfileId: purchasedByProfileId,
+    transactionId: transactionId,
+  );
+
   Json toJson() => {
     'name': name,
     'quantity': quantity,

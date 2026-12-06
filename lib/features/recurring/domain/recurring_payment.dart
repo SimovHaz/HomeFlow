@@ -38,7 +38,8 @@ class Frequency {
   );
 }
 
-enum RecurringStatus { active, paused, cancelled }
+/// `ended` = the schedule passed its end date.
+enum RecurringStatus { active, paused, cancelled, ended }
 
 /// `households/{hid}/recurringPayments/{id}`: the configuration.
 ///
@@ -72,7 +73,7 @@ class RecurringPayment {
   final DateTime nextDueDate;
   final DateTime? endDate;
 
-  /// true: a Cloud Function records the transaction on the due date.
+  /// true: the app records the transaction on (or after) the due date.
   /// false: it shows up as "to confirm" and a parent confirms it.
   final bool autoRecord;
   final RecurringStatus status;
@@ -86,6 +87,47 @@ class RecurringPayment {
       if (!d.isBefore(from)) yield d;
     }
   }
+
+  /// First scheduled date on or after [date], or null past [endDate].
+  DateTime? firstOccurrenceOnOrAfter(DateTime date) {
+    final day = DateTime(date.year, date.month, date.day);
+    for (var n = 0; ; n++) {
+      final d = frequency.occurrence(startDate, n);
+      if (endDate != null && d.isAfter(endDate!)) return null;
+      if (!d.isBefore(day)) return d;
+    }
+  }
+
+  /// First scheduled date strictly after [date], or null past [endDate].
+  DateTime? occurrenceAfter(DateTime date) =>
+      firstOccurrenceOnOrAfter(DateTime(date.year, date.month, date.day + 1));
+
+  RecurringPayment copyWith({
+    String? name,
+    String? Function()? categoryId,
+    String? accountId,
+    String? profileId,
+    DateTime? startDate,
+    Frequency? frequency,
+    DateTime? nextDueDate,
+    DateTime? Function()? endDate,
+    bool? autoRecord,
+    RecurringStatus? status,
+    int? currentAmountMinor,
+  }) => RecurringPayment(
+    id: id,
+    name: name ?? this.name,
+    categoryId: categoryId != null ? categoryId() : this.categoryId,
+    accountId: accountId ?? this.accountId,
+    profileId: profileId ?? this.profileId,
+    startDate: startDate ?? this.startDate,
+    frequency: frequency ?? this.frequency,
+    nextDueDate: nextDueDate ?? this.nextDueDate,
+    endDate: endDate != null ? endDate() : this.endDate,
+    autoRecord: autoRecord ?? this.autoRecord,
+    status: status ?? this.status,
+    currentAmountMinor: currentAmountMinor ?? this.currentAmountMinor,
+  );
 
   Json toJson() => {
     'name': name,

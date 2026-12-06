@@ -1,0 +1,42 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/firebase/firebase_providers.dart';
+import '../../../core/firestore/paths.dart';
+import '../../../core/household_scope.dart';
+import '../../../l10n/gen/app_localizations.dart';
+import '../domain/category.dart';
+
+final categoriesProvider = StreamProvider<List<Category>>((ref) {
+  final hid = ref.watch(householdIdProvider);
+  if (hid == null) return Stream.value(const []);
+  return ref
+      .watch(firestoreProvider)
+      .collection(FsPaths.categories(hid))
+      .snapshots()
+      .map(
+        (s) =>
+            [for (final d in s.docs) Category.fromJson(d.id, d.data())]
+              ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder)),
+      );
+});
+
+/// Categories by id, for quick lookups in lists.
+final categoryMapProvider = Provider<Map<String, Category>>((ref) {
+  final list = ref.watch(categoriesProvider).value ?? const [];
+  return {for (final c in list) c.id: c};
+});
+
+/// Seeded categories are shown in the user's language; custom ones as typed.
+String categoryLabel(AppLocalizations l10n, Category c) => switch (c.id) {
+  'groceries' => l10n.catGroceries,
+  'housing' => l10n.catHousing,
+  'utilities' => l10n.catUtilities,
+  'transport' => l10n.catTransport,
+  'kids' => l10n.catKids,
+  'health' => l10n.catHealth,
+  'eating_out' => l10n.catEatingOut,
+  'subscriptions' => l10n.catSubscriptions,
+  'leisure' => l10n.catLeisure,
+  'other' => l10n.catOther,
+  _ => c.name,
+};
