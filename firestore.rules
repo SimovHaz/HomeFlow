@@ -1,7 +1,8 @@
 rules_version = '2';
 
 // Everything lives under households/{hid}; access = being in memberUids.
-// Cloud Functions use the Admin SDK and bypass these rules.
+// Spark plan: there are no Cloud Functions, so every write comes from the app
+// and these rules are the only server-side guard.
 // Deploy with `firebase deploy --only firestore:rules`.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -27,7 +28,7 @@ service cloud.firestore {
       allow read: if signedIn() && request.auth.uid in resource.data.memberUids;
       allow create: if signedIn()
         && request.resource.data.memberUids == [request.auth.uid];
-      // Membership changes go through an invite Cloud Function (phase 2).
+      // Joining via invite code is added in phase 2.
       allow update: if isMember(hid)
         && request.resource.data.memberUids == resource.data.memberUids;
       allow delete: if false;
@@ -37,18 +38,15 @@ service cloud.firestore {
         allow write: if isMemberAfter(hid) && uid == request.auth.uid;
       }
 
-      // PIN hashes and attempt counters: Cloud Functions only.
+      // Salted PIN hashes, verified on the device (see PinSecret).
       match /profileSecrets/{pid} {
-        allow read, write: if false;
+        allow read, write: if isMember(hid);
       }
 
       match /profiles/{pid} {
         allow read: if isMember(hid);
-        // pinLength is managed by the setPin function.
-        allow create: if isMemberAfter(hid)
-          && request.resource.data.get('pinLength', null) == null;
-        allow update: if isMember(hid)
-          && request.resource.data.get('pinLength', null) == resource.data.get('pinLength', null);
+        allow create: if isMemberAfter(hid);
+        allow update: if isMember(hid);
         allow delete: if false;
       }
 
@@ -66,9 +64,14 @@ service cloud.firestore {
         allow create: if isMember(hid)
           && request.resource.data.createdByUid == request.auth.uid
           && request.resource.data.amountMinor is int
-          // Recurring occurrences are created by Cloud Functions only.
-          && request.resource.data.source != 'recurring';
-        allow update, delete: if isMember(hid);
+          // Recurring occurrences must use their deterministic id, so two
+          // phones generating the same occurrence hit the same document.
+          && (request.resource.data.source != 'recurring'
+              || tid.matches('rec_' + request.resource.data.recurringPaymentId + '_[0-9]{8}'));
+        // Recurring occurrences are snapshots: delete is fine, editing isn't
+        // (an update would also let a second generator overwrite the first).
+        allow update: if isMember(hid) && resource.data.source != 'recurring';
+        allow delete: if isMember(hid);
       }
 
       match /recurringPayments/{rid} {

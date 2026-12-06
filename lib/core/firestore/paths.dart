@@ -6,7 +6,7 @@ abstract final class FsPaths {
   static String members(String hid) => '${household(hid)}/members';
   static String profiles(String hid) => '${household(hid)}/profiles';
 
-  /// Server-only (PIN hashes, attempt counters). Clients can't read it.
+  /// Salted PIN hashes, kept apart from profiles so lists never load them.
   static String profileSecrets(String hid) =>
       '${household(hid)}/profileSecrets';
   static String accounts(String hid) => '${household(hid)}/accounts';
