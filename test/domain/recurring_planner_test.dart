@@ -93,4 +93,43 @@ void main() {
     expect(r.isEmpty, isTrue);
     expect(r.finished, isFalse);
   });
+
+  test('a scheduled salary records income into its account', () {
+    final salary = internet().copyWith(
+      name: 'Salary',
+      type: TxType.income,
+      categoryId: () => 'salary',
+    );
+    final t = plan(salary, DateTime(2026, 1, 10)).occurrences.single.txn;
+    expect(t.type, TxType.income);
+    expect(t.paymentMethod, isNull);
+    expect(t.categoryId, 'salary');
+    expect(t.balanceDeltas, {'joint': 2999});
+  });
+
+  test('a scheduled move goes from one account to the other', () {
+    final savings = internet().copyWith(
+      name: 'Savings',
+      type: TxType.transfer,
+      toAccountId: () => 'livret',
+    );
+    final t = plan(savings, DateTime(2026, 1, 10)).occurrences.single.txn;
+    expect(t.type, TxType.transfer);
+    expect(t.categoryId, isNull);
+    expect(t.balanceDeltas, {'joint': -2999, 'livret': 2999});
+    expect(t.validate(), isNull);
+  });
+
+  test('type and destination survive a JSON round trip', () {
+    final p = internet().copyWith(
+      type: TxType.transfer,
+      toAccountId: () => 'livret',
+    );
+    final back = RecurringPayment.fromJson('internet', p.toJson());
+    expect(back.type, TxType.transfer);
+    expect(back.toAccountId, 'livret');
+    // Older schedules have no type: they are spending.
+    final legacy = p.toJson()..remove('type');
+    expect(RecurringPayment.fromJson('x', legacy).type, TxType.expense);
+  });
 }

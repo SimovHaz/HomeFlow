@@ -52,7 +52,7 @@ final _txns = [
   ),
   Txn(
     id: 't2',
-    type: TxType.withdrawal,
+    type: TxType.transfer,
     amountMinor: 5000,
     accountId: 'a1',
     toAccountId: 'a2',
@@ -75,7 +75,8 @@ final _txns = [
   ),
   Txn(
     id: 't4',
-    type: TxType.deposit,
+    type: TxType.income,
+    categoryId: 'salary',
     amountMinor: 250000,
     accountId: 'a1',
     profileId: 'p2',
@@ -244,12 +245,49 @@ void main() {
         await t.tap(find.textContaining('20').first);
         await t.pump();
         expect(t.takeException(), isNull);
-        // Switch to transfer: a destination row appears.
+        // Switch to a move: a destination row appears.
         await t.tap(find.byIcon(Icons.swap_horiz));
         await t.pumpAndSettle();
-        expect(t.takeException(), isNull);
+        final err = t.takeException();
+        if (err != null) debugPrint((err as FlutterError).toStringDeep());
+        expect(err, isNull);
       });
   }
+
+  testWidgets('confirming a scheduled entry returns it without saving', (
+    t,
+  ) async {
+    Txn? result;
+    final planned = _txns[2].copyWith(id: 'rec_r1_20261206');
+    await pump(
+      t,
+      Builder(
+        builder: (context) => Scaffold(
+          body: Center(
+            child: TextButton(
+              onPressed: () async => result = await showQuickAddSheet(
+                context,
+                confirming: planned,
+              ),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      ),
+      const Locale('en'),
+      size: const Size(390, 844),
+    );
+    await t.tap(find.text('open'));
+    await t.pumpAndSettle();
+    // The kind is fixed: only Spend is offered.
+    expect(find.text('Receive'), findsNothing);
+    await t.tap(find.text('Confirm'));
+    await t.pumpAndSettle();
+    expect(result?.id, 'rec_r1_20261206');
+    expect(result?.source, TxSource.recurring);
+    expect(result?.amountMinor, planned.amountMinor);
+    expect(t.takeException(), isNull);
+  });
 
   testWidgets('timeline shows entries and the confirm card', (t) async {
     await pump(t, const TimelineScreen(), const Locale('en'));

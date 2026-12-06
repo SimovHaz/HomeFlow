@@ -1,4 +1,5 @@
 import '../../../core/firestore/json.dart';
+import '../../transactions/domain/transaction.dart';
 
 enum FrequencyUnit { week, month, year }
 
@@ -41,7 +42,9 @@ class Frequency {
 /// `ended` = the schedule passed its end date.
 enum RecurringStatus { active, paused, cancelled, ended }
 
-/// `households/{hid}/recurringPayments/{id}`: the configuration.
+/// `households/{hid}/recurringPayments/{id}`: the configuration of a
+/// scheduled entry. Any kind: a bill (expense), a salary (income) or a
+/// regular move between accounts (transfer).
 ///
 /// The amount is not stored here as the source of truth; it lives in
 /// [RecurringVersion]s. [currentAmountMinor] is a denormalised copy for lists.
@@ -55,6 +58,8 @@ class RecurringPayment {
     required this.frequency,
     required this.nextDueDate,
     required this.currentAmountMinor,
+    this.type = TxType.expense,
+    this.toAccountId,
     this.categoryId,
     this.endDate,
     this.autoRecord = true,
@@ -63,8 +68,14 @@ class RecurringPayment {
 
   final String id;
   final String name;
+
+  /// [TxType.expense], [TxType.income] or [TxType.transfer].
+  final TxType type;
   final String? categoryId;
   final String accountId;
+
+  /// Destination of a scheduled move.
+  final String? toAccountId;
 
   /// Responsible parent.
   final String profileId;
@@ -73,8 +84,10 @@ class RecurringPayment {
   final DateTime nextDueDate;
   final DateTime? endDate;
 
-  /// true: the app records the transaction on (or after) the due date.
-  /// false: it shows up as "to confirm" and a parent confirms it.
+  /// true ("fixed amount"): the app records the transaction on (or after)
+  /// the due date.
+  /// false ("amount varies"): it shows up as "to confirm" with the expected
+  /// amount, and a parent confirms it with the real amount.
   final bool autoRecord;
   final RecurringStatus status;
   final int currentAmountMinor;
@@ -104,6 +117,8 @@ class RecurringPayment {
 
   RecurringPayment copyWith({
     String? name,
+    TxType? type,
+    String? Function()? toAccountId,
     String? Function()? categoryId,
     String? accountId,
     String? profileId,
@@ -117,6 +132,8 @@ class RecurringPayment {
   }) => RecurringPayment(
     id: id,
     name: name ?? this.name,
+    type: type ?? this.type,
+    toAccountId: toAccountId != null ? toAccountId() : this.toAccountId,
     categoryId: categoryId != null ? categoryId() : this.categoryId,
     accountId: accountId ?? this.accountId,
     profileId: profileId ?? this.profileId,
@@ -131,8 +148,10 @@ class RecurringPayment {
 
   Json toJson() => {
     'name': name,
+    'type': type.name,
     'categoryId': categoryId,
     'accountId': accountId,
+    'toAccountId': toAccountId,
     'profileId': profileId,
     'startDate': writeDate(startDate),
     'frequency': frequency.toJson(),
@@ -146,8 +165,14 @@ class RecurringPayment {
   factory RecurringPayment.fromJson(String id, Json json) => RecurringPayment(
     id: id,
     name: json['name'] as String? ?? '',
+    type: readEnum(
+      const [TxType.expense, TxType.income, TxType.transfer],
+      json['type'],
+      TxType.expense,
+    ),
     categoryId: json['categoryId'] as String?,
     accountId: json['accountId'] as String? ?? '',
+    toAccountId: json['toAccountId'] as String?,
     profileId: json['profileId'] as String? ?? '',
     startDate: readDate(json['startDate']) ?? DateTime(1970),
     frequency: Frequency.fromJson(json['frequency'] as Json?),

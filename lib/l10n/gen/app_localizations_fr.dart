@@ -55,13 +55,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get txExpense => 'Dépense';
 
   @override
-  String get txWithdrawal => 'Argent retiré';
-
-  @override
-  String get txDeposit => 'Argent ajouté';
-
-  @override
-  String get txTransfer => 'Virement';
+  String get txTransfer => 'Mouvement';
 
   @override
   String somethingWentWrong(Object error) {
@@ -226,7 +220,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get addNeedHint => 'Ajouter un article, ex. « 2 lait »';
 
   @override
-  String get addScheduled => 'Nouveau paiement';
+  String get addScheduled => 'Nouvelle entrée programmée';
 
   @override
   String get adjustBalance => 'Ajuster le solde';
@@ -500,9 +494,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Loyer, internet, assurance… Ajoutez-les une fois, ils seront enregistrés pour vous.';
 
   @override
-  String get notTracked => 'Hors comptes';
-
-  @override
   String get noteHint => 'Note (facultatif)';
 
   @override
@@ -554,17 +545,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get quantity => 'Quantité';
 
   @override
-  String get recordAutomatically => 'Enregistrer automatiquement';
-
-  @override
-  String get recordAutomaticallyOff =>
-      'Vous confirmez chaque paiement à l\'échéance.';
-
-  @override
-  String get recordAutomaticallyOn =>
-      'Enregistré à l\'échéance, à la prochaine ouverture de l\'app.';
-
-  @override
   String get recordExpense => 'Enregistrer la dépense';
 
   @override
@@ -592,7 +572,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get scheduledNameLabel => 'Nom';
 
   @override
-  String get scheduledPayments => 'Paiements planifiés';
+  String get scheduledPayments => 'Programmés';
 
   @override
   String get scheduledVsOccasional => 'Planifié ou ponctuel';
@@ -638,9 +618,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get stoppedSection => 'Arrêtés ou terminés';
-
-  @override
-  String get takenInto => 'Mis dans';
 
   @override
   String get timelineEmpty =>
@@ -701,4 +678,68 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get yesterday => 'Hier';
+
+  @override
+  String get txIncome => 'Rentrée';
+
+  @override
+  String get catSalary => 'Salaire';
+
+  @override
+  String get catAllowances => 'Allocations';
+
+  @override
+  String get catRefund => 'Remboursement';
+
+  @override
+  String get catGift => 'Cadeau';
+
+  @override
+  String get catOtherIncome => 'Autre rentrée';
+
+  @override
+  String get incomeByCategory => 'Rentrées par catégorie';
+
+  @override
+  String walletName(String name) {
+    return 'Espèces de $name';
+  }
+
+  @override
+  String get refundFor => 'Remboursement de';
+
+  @override
+  String get takeCash => 'Retirer des espèces';
+
+  @override
+  String get swapAccounts => 'Inverser les comptes';
+
+  @override
+  String get expected => 'Prévu';
+
+  @override
+  String get scheduledIncomeHint => 'ex. Salaire, Allocations familiales';
+
+  @override
+  String get scheduledMoveHint => 'ex. Épargne, Espèces de la semaine';
+
+  @override
+  String get paidInto => 'Versé sur';
+
+  @override
+  String get amountKindLabel => 'Montant';
+
+  @override
+  String get amountFixed => 'Fixe';
+
+  @override
+  String get amountVaries => 'Variable';
+
+  @override
+  String get amountFixedHelp =>
+      'Enregistré automatiquement à l\'échéance, à la prochaine ouverture de l\'app.';
+
+  @override
+  String get amountVariesHelp =>
+      'À l\'échéance, il attend dans le fil pour que vous saisissiez le montant réel.';
 }

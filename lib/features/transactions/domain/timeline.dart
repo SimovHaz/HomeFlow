@@ -35,10 +35,10 @@ class TxFilter {
       return false;
     }
     if (type != null) {
-      // Adjustments are shown with "money added" when filtering by type.
+      // Balance fixes are shown with "Receive" when filtering by type.
       final matchesType =
           t.type == type ||
-          (type == TxType.deposit && t.type == TxType.adjustment);
+          (type == TxType.income && t.type == TxType.adjustment);
       if (!matchesType) return false;
     }
     if (month != null && !Dates.sameMonth(t.occurredAt, month!)) return false;

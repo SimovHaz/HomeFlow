@@ -52,16 +52,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get comingSoon => 'Coming soon';
 
   @override
-  String get txExpense => 'Expense';
+  String get txExpense => 'Spend';
 
   @override
-  String get txWithdrawal => 'Money taken';
-
-  @override
-  String get txDeposit => 'Money added';
-
-  @override
-  String get txTransfer => 'Transfer';
+  String get txTransfer => 'Move';
 
   @override
   String somethingWentWrong(Object error) {
@@ -226,7 +220,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addNeedHint => 'Add an item, e.g. \"2 milk\"';
 
   @override
-  String get addScheduled => 'New payment';
+  String get addScheduled => 'New scheduled entry';
 
   @override
   String get adjustBalance => 'Adjust balance';
@@ -499,9 +493,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Rent, internet, insurance… Add them once and they\'re recorded for you.';
 
   @override
-  String get notTracked => 'Not tracked';
-
-  @override
   String get noteHint => 'Note (optional)';
 
   @override
@@ -553,17 +544,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quantity => 'Quantity';
 
   @override
-  String get recordAutomatically => 'Record automatically';
-
-  @override
-  String get recordAutomaticallyOff =>
-      'You confirm each payment when it\'s due.';
-
-  @override
-  String get recordAutomaticallyOn =>
-      'Recorded on the due date, next time the app opens.';
-
-  @override
   String get recordExpense => 'Record expense';
 
   @override
@@ -591,7 +571,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scheduledNameLabel => 'Name';
 
   @override
-  String get scheduledPayments => 'Scheduled payments';
+  String get scheduledPayments => 'Scheduled';
 
   @override
   String get scheduledVsOccasional => 'Scheduled vs occasional';
@@ -637,9 +617,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stoppedSection => 'Stopped or ended';
-
-  @override
-  String get takenInto => 'Put into';
 
   @override
   String get timelineEmpty =>
@@ -700,4 +677,68 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get yesterday => 'Yesterday';
+
+  @override
+  String get txIncome => 'Receive';
+
+  @override
+  String get catSalary => 'Salary';
+
+  @override
+  String get catAllowances => 'Allowances';
+
+  @override
+  String get catRefund => 'Refund';
+
+  @override
+  String get catGift => 'Gift';
+
+  @override
+  String get catOtherIncome => 'Other income';
+
+  @override
+  String get incomeByCategory => 'Money in by category';
+
+  @override
+  String walletName(String name) {
+    return '$name\'s cash';
+  }
+
+  @override
+  String get refundFor => 'Refund for';
+
+  @override
+  String get takeCash => 'Take cash';
+
+  @override
+  String get swapAccounts => 'Swap accounts';
+
+  @override
+  String get expected => 'Expected';
+
+  @override
+  String get scheduledIncomeHint => 'e.g. Salary, Family allowance';
+
+  @override
+  String get scheduledMoveHint => 'e.g. Savings, Weekly cash';
+
+  @override
+  String get paidInto => 'Paid into';
+
+  @override
+  String get amountKindLabel => 'Amount';
+
+  @override
+  String get amountFixed => 'Fixed';
+
+  @override
+  String get amountVaries => 'Varies';
+
+  @override
+  String get amountFixedHelp =>
+      'Recorded automatically on the due date, next time the app opens.';
+
+  @override
+  String get amountVariesHelp =>
+      'On the due date it waits in the timeline so you can enter the real amount.';
 }

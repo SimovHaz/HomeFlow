@@ -13,6 +13,7 @@ import {
   doc,
   getDoc,
   increment,
+  serverTimestamp,
   setDoc,
   Timestamp,
   updateDoc,
@@ -112,7 +113,26 @@ test('recurring occurrences need the deterministic id and cannot be written twic
   // Second generator: the overwrite is an update, which is denied, so the
   // whole batch (including the balance change) is rejected.
   await assertFails(record());
-  await assertSucceeds(deleteDoc(doc(d, `households/${hid}/transactions/rec_internet_20260310`)));
+  // A real edit (stamped with the server time) is allowed...
+  const ref = doc(d, `households/${hid}/transactions/rec_internet_20260310`);
+  await assertSucceeds(setDoc(ref, { ...txn, amountMinor: 3199, editedAt: serverTimestamp() }));
+  // ...but not one that changes where the entry came from.
+  await assertFails(setDoc(ref, { ...txn, source: 'manual', editedAt: serverTimestamp() }));
+  // And a generator re-writing it after the edit is still denied.
+  await assertFails(record());
+  await assertSucceeds(deleteDoc(ref));
+});
+
+test('manual entries can be edited but not turned into scheduled ones', async () => {
+  const d = db('alice');
+  const ref = doc(d, `households/${hid}/transactions/m1`);
+  const txn = {
+    type: 'expense', amountMinor: 500, accountId: 'joint', profileId: 'p1',
+    createdByUid: 'alice', source: 'manual', recurringPaymentId: null,
+  };
+  await assertSucceeds(setDoc(ref, txn));
+  await assertSucceeds(updateDoc(ref, { type: 'income', categoryId: 'other_income' }));
+  await assertFails(updateDoc(ref, { source: 'recurring', recurringPaymentId: 'internet' }));
 });
 
 test('recurring amount history is append-only', async () => {

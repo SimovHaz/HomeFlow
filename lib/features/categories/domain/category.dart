@@ -1,5 +1,9 @@
 import '../../../core/firestore/json.dart';
 
+/// Spend categories go with expenses (and refunds), receive categories with
+/// income.
+enum CategoryKind { expense, income }
+
 /// `households/{hid}/categories/{id}`. Seeded with [defaultCategories] when a
 /// household is created; households can add their own later.
 class Category {
@@ -8,11 +12,13 @@ class Category {
     required this.name,
     required this.emoji,
     required this.color,
+    this.kind = CategoryKind.expense,
     this.archived = false,
     this.sortOrder = 0,
   });
 
   final String id;
+  final CategoryKind kind;
 
   /// User-visible name. Seeded categories store a stable `key` instead so the
   /// UI can localise them; custom ones use `name` as typed.
@@ -26,6 +32,7 @@ class Category {
     'name': name,
     'emoji': emoji,
     'color': color,
+    'kind': kind.name,
     'archived': archived,
     'sortOrder': sortOrder,
   };
@@ -35,10 +42,26 @@ class Category {
     name: json['name'] as String? ?? '',
     emoji: json['emoji'] as String? ?? '🏷️',
     color: readInt(json['color'], 0xFF9E9E9E),
+    kind: readEnum(
+      CategoryKind.values,
+      json['kind'],
+      incomeCategoryIds.contains(id)
+          ? CategoryKind.income
+          : CategoryKind.expense,
+    ),
     archived: json['archived'] as bool? ?? false,
     sortOrder: readInt(json['sortOrder']),
   );
 }
+
+/// Ids of the seeded receive categories.
+const incomeCategoryIds = {
+  'salary',
+  'allowances',
+  'gift',
+  'refund',
+  'other_income',
+};
 
 /// Seed data. Ids are stable so recurring payments and stats can rely on them.
 const defaultCategories = <Category>[
@@ -112,4 +135,55 @@ const defaultCategories = <Category>[
     color: 0xFF757575,
     sortOrder: 9,
   ),
+  Category(
+    id: 'salary',
+    name: 'Salary',
+    emoji: '💼',
+    color: 0xFF2E7D32,
+    kind: CategoryKind.income,
+    sortOrder: 100,
+  ),
+  Category(
+    id: 'allowances',
+    name: 'Allowances',
+    emoji: '🏛️',
+    color: 0xFF00897B,
+    kind: CategoryKind.income,
+    sortOrder: 101,
+  ),
+  Category(
+    id: 'refund',
+    name: 'Refund',
+    emoji: '↩️',
+    color: 0xFF5C6BC0,
+    kind: CategoryKind.income,
+    sortOrder: 102,
+  ),
+  Category(
+    id: 'gift',
+    name: 'Gift',
+    emoji: '🎁',
+    color: 0xFFD81B60,
+    kind: CategoryKind.income,
+    sortOrder: 103,
+  ),
+  Category(
+    id: 'other_income',
+    name: 'Other income',
+    emoji: '➕',
+    color: 0xFF757575,
+    kind: CategoryKind.income,
+    sortOrder: 104,
+  ),
 ];
+
+/// Stored categories plus any seeded one the household doesn't have yet
+/// (households created before receive categories existed), sorted.
+List<Category> withDefaultCategories(Iterable<Category> stored) {
+  final ids = {for (final c in stored) c.id};
+  return [
+    ...stored,
+    for (final c in defaultCategories)
+      if (!ids.contains(c.id)) c,
+  ]..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+}

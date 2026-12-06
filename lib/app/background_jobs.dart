@@ -8,6 +8,7 @@ import '../features/auth/data/auth_repository.dart';
 import '../features/profiles/data/profile_repository.dart';
 import '../features/recurring/data/recurring_repository.dart';
 import '../features/transactions/data/entry_defaults_store.dart';
+import '../features/transactions/data/transaction_repository.dart';
 
 /// Work the app does on open and on resume, since there's no server (Spark
 /// plan): record due scheduled payments, and small data repairs.
@@ -25,6 +26,7 @@ class _BackgroundJobsState extends ConsumerState<BackgroundJobs>
   DateTime? _lastRun;
   bool _running = false;
   bool _ownerChecked = false;
+  bool _migrated = false;
 
   @override
   void initState() {
@@ -67,6 +69,13 @@ class _BackgroundJobsState extends ConsumerState<BackgroundJobs>
     _running = true;
     _lastRun = now;
     try {
+      if (!_migrated) {
+        await ref
+            .read(transactionRepositoryProvider)
+            .migrateLegacyTypes(hid)
+            .then<void>((_) => _migrated = true)
+            .catchError((Object e) => debugPrint('Legacy not migrated: $e'));
+      }
       await ref
           .read(recurringRepositoryProvider)
           .runAutoRecord(hid, payments, today: now, uid: uid);

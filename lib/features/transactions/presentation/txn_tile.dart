@@ -37,7 +37,9 @@ String txnAmountText(Txn t, String currency) => switch (t.flow) {
 String txnTitle(AppLocalizations l10n, Txn t, WidgetRef ref) {
   if (t.note.trim().isNotEmpty) return t.note.trim();
   final cat = ref.watch(categoryMapProvider)[t.categoryId];
-  if (cat != null && t.type == TxType.expense) return categoryLabel(l10n, cat);
+  if (cat != null && t.type != TxType.transfer) {
+    return categoryLabel(l10n, cat);
+  }
   return txTypeLabel(l10n, t.type);
 }
 
@@ -70,7 +72,7 @@ class TxnTile extends ConsumerWidget {
       if (txn.source == TxSource.recurring) l10n.scheduled,
     ];
 
-    final leading = txn.type == TxType.expense && cat != null
+    final leading = txn.type != TxType.transfer && cat != null
         ? CircleAvatar(
             radius: 22,
             backgroundColor: Color(cat.color).withValues(alpha: 0.18),
@@ -185,6 +187,7 @@ class _TxnDetails extends ConsumerWidget {
     final currency = ref.watch(currencyProvider);
     final accounts = ref.watch(accountMapProvider);
     final cat = ref.watch(categoryMapProvider)[txn.categoryId];
+    final refundFor = ref.watch(categoryMapProvider)[txn.refundForCategoryId];
     final profile = (ref.watch(profilesProvider).value ?? const <Profile>[])
         .where((p) => p.id == txn.profileId)
         .firstOrNull;
@@ -238,6 +241,12 @@ class _TxnDetails extends ConsumerWidget {
                 l10n.categoryLabel,
                 '${cat.emoji} ${categoryLabel(l10n, cat)}',
               ),
+            if (txn.isRefund && refundFor != null)
+              row(
+                Icons.undo,
+                l10n.refundFor,
+                '${refundFor.emoji} ${categoryLabel(l10n, refundFor)}',
+              ),
             if (txn.paymentMethod != null)
               row(
                 methodIcon(txn.paymentMethod!),
@@ -271,7 +280,7 @@ class _TxnDetails extends ConsumerWidget {
                       onPressed: () => _delete(context, ref),
                     ),
                   ),
-                  if (txn.source != TxSource.recurring) ...[
+                  ...[
                     const SizedBox(width: 12),
                     Expanded(
                       child: FilledButton.icon(

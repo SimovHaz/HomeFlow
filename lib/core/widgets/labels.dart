@@ -9,16 +9,14 @@ import '../../l10n/gen/app_localizations.dart';
 
 String txTypeLabel(AppLocalizations l10n, TxType t) => switch (t) {
   TxType.expense => l10n.txExpense,
-  TxType.withdrawal => l10n.txWithdrawal,
-  TxType.deposit => l10n.txDeposit,
+  TxType.income => l10n.txIncome,
   TxType.transfer => l10n.txTransfer,
   TxType.adjustment => l10n.txAdjustment,
 };
 
 IconData txTypeIcon(TxType t) => switch (t) {
   TxType.expense => Icons.shopping_bag_outlined,
-  TxType.withdrawal => Icons.payments_outlined,
-  TxType.deposit => Icons.south_west,
+  TxType.income => Icons.south_west,
   TxType.transfer => Icons.swap_horiz,
   TxType.adjustment => Icons.tune,
 };

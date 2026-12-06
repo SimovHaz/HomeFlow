@@ -49,6 +49,28 @@ class AccountRepository {
     return ref.id;
   }
 
+  /// Creates an empty cash wallet for [ownerProfileId] without waiting for
+  /// the server (works offline) and returns its id.
+  String createWallet(
+    String hid, {
+    required String name,
+    required String ownerProfileId,
+  }) {
+    final ref = _col(hid).doc();
+    ref.set({
+      ...Account(
+        id: ref.id,
+        name: name,
+        kind: AccountKind.cash,
+        ownerProfileId: ownerProfileId,
+        balanceMinor: 0,
+      ).toJson(),
+      'openingBalanceMinor': 0,
+      'createdAt': FieldValue.serverTimestamp(),
+    }).ignore();
+    return ref.id;
+  }
+
   /// Saves name, kind and owner. The balance only changes through the ledger.
   Future<void> update(String hid, Account a) => _col(hid).doc(a.id).update({
     'name': a.name,

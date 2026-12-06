@@ -11,6 +11,8 @@ import '../../../core/widgets/section_header.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../accounts/data/account_repository.dart';
 import '../../categories/data/category_repository.dart';
+import '../../transactions/domain/transaction.dart';
+import '../../transactions/presentation/txn_tile.dart';
 import '../data/recurring_repository.dart';
 import '../domain/recurring_payment.dart';
 import 'scheduled_entry_tile.dart';
@@ -26,7 +28,11 @@ class RecurringScreen extends ConsumerWidget {
     final async = ref.watch(recurringPaymentsProvider);
     final payments = async.value ?? const <RecurringPayment>[];
     final upcoming = ref.watch(upcomingProvider(30));
-    final upcomingTotal = upcoming.fold<int>(0, (s, u) => s + u.amountMinor);
+    // Money in minus money out; moves between accounts don't count.
+    final upcomingTotal = upcoming.fold<int>(
+      0,
+      (s, u) => s + signedScheduledAmount(u.payment.type, u.amountMinor),
+    );
 
     List<RecurringPayment> withStatus(Set<RecurringStatus> s) => [
       for (final p in payments)
@@ -80,7 +86,8 @@ class RecurringScreen extends ConsumerWidget {
                     trailing: Padding(
                       padding: const EdgeInsetsDirectional.only(end: 8),
                       child: Text(
-                        Money.format(upcomingTotal, currency),
+                        Money.formatSigned(upcomingTotal, currency),
+                        textDirection: TextDirection.ltr,
                         style: theme.textTheme.titleSmall,
                       ),
                     ),
@@ -97,8 +104,15 @@ class RecurringScreen extends ConsumerWidget {
                       ),
                       title: Text(u.payment.name),
                       trailing: Text(
-                        Money.format(u.amountMinor, currency),
-                        style: theme.textTheme.bodyLarge,
+                        scheduledAmountText(
+                          u.payment.type,
+                          u.amountMinor,
+                          currency,
+                        ),
+                        textDirection: TextDirection.ltr,
+                        style: theme.textTheme.bodyLarge?.copyWith(
+                          color: scheduledColor(context, u.payment.type),
+                        ),
                       ),
                       onTap: () =>
                           context.push(Routes.recurringEdit(u.payment.id)),
@@ -145,7 +159,9 @@ class RecurringTile extends ConsumerWidget {
         backgroundColor: cat == null
             ? theme.colorScheme.secondaryContainer
             : Color(cat.color).withValues(alpha: 0.18),
-        child: Text(cat?.emoji ?? '📅', style: const TextStyle(fontSize: 20)),
+        child: payment.type == TxType.transfer || cat == null
+            ? Icon(txTypeIcon(payment.type), size: 20)
+            : Text(cat.emoji, style: const TextStyle(fontSize: 20)),
       ),
       title: Text(payment.name),
       subtitle: Text(
@@ -153,20 +169,44 @@ class RecurringTile extends ConsumerWidget {
           frequencyLabel(l10n, payment.frequency),
           if (active) l10n.nextOn(shortDate(context, payment.nextDueDate)),
           if (!active) recurringStatusLabel(l10n, payment.status),
-          ?account?.name,
+          if (payment.type == TxType.transfer)
+            '${account?.name ?? '?'} → '
+                '${ref.watch(accountMapProvider)[payment.toAccountId]?.name ?? '?'}'
+          else
+            ?account?.name,
           if (!payment.autoRecord) l10n.manualShort,
         ].join(' · '),
         maxLines: 2,
       ),
       trailing: Text(
-        Money.format(amount, currency),
+        scheduledAmountText(payment.type, amount, currency),
         textDirection: TextDirection.ltr,
         style: theme.textTheme.titleMedium?.copyWith(
           fontWeight: FontWeight.w600,
-          color: active ? null : theme.colorScheme.outline,
+          color: active
+              ? scheduledColor(context, payment.type)
+              : theme.colorScheme.outline,
         ),
       ),
       onTap: () => context.push(Routes.recurringEdit(payment.id)),
     );
   }
 }
+
+/// +amount for money in, -amount for money out, 0 for moves.
+int signedScheduledAmount(TxType type, int amount) => switch (type) {
+  TxType.income => amount,
+  TxType.expense => -amount,
+  _ => 0,
+};
+
+String scheduledAmountText(TxType type, int amount, String currency) =>
+    type == TxType.transfer
+    ? Money.format(amount, currency)
+    : Money.formatSigned(signedScheduledAmount(type, amount), currency);
+
+Color? scheduledColor(BuildContext context, TxType type) => switch (type) {
+  TxType.income => flowColor(context, MoneyFlow.incoming),
+  TxType.transfer => flowColor(context, MoneyFlow.internal),
+  _ => null,
+};

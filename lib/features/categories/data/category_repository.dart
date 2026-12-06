@@ -14,9 +14,9 @@ final categoriesProvider = StreamProvider<List<Category>>((ref) {
       .collection(FsPaths.categories(hid))
       .snapshots()
       .map(
-        (s) =>
-            [for (final d in s.docs) Category.fromJson(d.id, d.data())]
-              ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder)),
+        (s) => withDefaultCategories([
+          for (final d in s.docs) Category.fromJson(d.id, d.data()),
+        ]),
       );
 });
 
@@ -38,5 +38,10 @@ String categoryLabel(AppLocalizations l10n, Category c) => switch (c.id) {
   'subscriptions' => l10n.catSubscriptions,
   'leisure' => l10n.catLeisure,
   'other' => l10n.catOther,
+  'salary' => l10n.catSalary,
+  'allowances' => l10n.catAllowances,
+  'refund' => l10n.catRefund,
+  'gift' => l10n.catGift,
+  'other_income' => l10n.catOtherIncome,
   _ => c.name,
 };

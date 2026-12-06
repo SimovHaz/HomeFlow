@@ -12,9 +12,11 @@ import '../../../core/widgets/section_header.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../accounts/data/account_repository.dart';
 import '../../categories/data/category_repository.dart';
+import '../../categories/domain/category.dart';
 import '../../profiles/data/active_profile.dart';
 import '../../profiles/data/profile_repository.dart';
 import '../../transactions/data/transaction_repository.dart';
+import '../../transactions/domain/transaction.dart';
 import '../../transactions/presentation/txn_tile.dart';
 import '../data/recurring_repository.dart';
 import '../domain/recurring_payment.dart';
@@ -48,8 +50,10 @@ class _RecurringEditorScreenState extends ConsumerState<RecurringEditorScreen> {
   final _name = TextEditingController();
   final _amount = TextEditingController();
   RecurringPayment? _original;
+  TxType _type = TxType.expense;
   String? _categoryId;
   String? _accountId;
+  String? _toAccountId;
   String? _profileId;
   DateTime _start = Dates.day(DateTime.now());
   Frequency _frequency = Frequency.monthly;
@@ -82,8 +86,10 @@ class _RecurringEditorScreenState extends ConsumerState<RecurringEditorScreen> {
     if (p == null) return;
     _original = p;
     _name.text = p.name;
+    _type = p.type;
     _categoryId = p.categoryId;
     _accountId = p.accountId;
+    _toAccountId = p.toAccountId;
     _profileId = p.profileId;
     _start = p.startDate;
     _frequency = p.frequency;
@@ -110,7 +116,9 @@ class _RecurringEditorScreenState extends ConsumerState<RecurringEditorScreen> {
         name.isEmpty ||
         amount == null ||
         _accountId == null ||
-        _profileId == null) {
+        _profileId == null ||
+        (_type == TxType.transfer &&
+            (_toAccountId == null || _toAccountId == _accountId))) {
       setState(() => _showErrors = true);
       HapticFeedback.heavyImpact();
       return;
@@ -125,8 +133,10 @@ class _RecurringEditorScreenState extends ConsumerState<RecurringEditorScreen> {
           RecurringPayment(
             id: '',
             name: name,
-            categoryId: _categoryId,
+            type: _type,
+            categoryId: _type == TxType.transfer ? null : _categoryId,
             accountId: _accountId!,
+            toAccountId: _type == TxType.transfer ? _toAccountId : null,
             profileId: _profileId!,
             startDate: _start,
             frequency: _frequency,
@@ -144,8 +154,9 @@ class _RecurringEditorScreenState extends ConsumerState<RecurringEditorScreen> {
           o,
           o.copyWith(
             name: name,
-            categoryId: () => _categoryId,
+            categoryId: () => _type == TxType.transfer ? null : _categoryId,
             accountId: _accountId,
+            toAccountId: () => _type == TxType.transfer ? _toAccountId : null,
             profileId: _profileId,
             startDate: _start,
             frequency: _frequency,
@@ -318,9 +329,12 @@ class _RecurringEditorScreenState extends ConsumerState<RecurringEditorScreen> {
     }
     final accounts = ref.watch(accountsProvider);
     final profiles = ref.watch(profilesProvider).value ?? const [];
+    final kind = _type == TxType.income
+        ? CategoryKind.income
+        : CategoryKind.expense;
     final categories = [
-      for (final c in ref.watch(categoriesProvider).value ?? const [])
-        if (!c.archived) c,
+      for (final c in ref.watch(categoriesProvider).value ?? const <Category>[])
+        if (!c.archived && c.kind == kind && c.id != refundCategoryId) c,
     ];
     final versions = live == null
         ? const <RecurringVersion>[]
@@ -384,12 +398,45 @@ class _RecurringEditorScreenState extends ConsumerState<RecurringEditorScreen> {
                 label: Text(recurringStatusLabel(l10n, live.status)),
               ),
             ),
+          if (_isNew)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 16),
+              child: SegmentedButton<TxType>(
+                segments: [
+                  for (final t in const [
+                    TxType.expense,
+                    TxType.income,
+                    TxType.transfer,
+                  ])
+                    ButtonSegment(
+                      value: t,
+                      icon: Icon(txTypeIcon(t)),
+                      label: Text(txTypeLabel(l10n, t)),
+                    ),
+                ],
+                selected: {_type},
+                onSelectionChanged: (v) => setState(() {
+                  _type = v.first;
+                  _categoryId = null;
+                  if (_type == TxType.transfer) {
+                    _toAccountId ??= accounts
+                        .where((a) => a.id != _accountId)
+                        .firstOrNull
+                        ?.id;
+                  }
+                }),
+              ),
+            ),
           TextField(
             controller: _name,
             textCapitalization: TextCapitalization.sentences,
             decoration: InputDecoration(
               labelText: l10n.scheduledNameLabel,
-              hintText: l10n.scheduledNameHint,
+              hintText: switch (_type) {
+                TxType.income => l10n.scheduledIncomeHint,
+                TxType.transfer => l10n.scheduledMoveHint,
+                _ => l10n.scheduledNameHint,
+              },
               errorText: _showErrors && _name.text.trim().isEmpty
                   ? l10n.requiredField
                   : null,
@@ -478,25 +525,54 @@ class _RecurringEditorScreenState extends ConsumerState<RecurringEditorScreen> {
                 color: theme.colorScheme.primary,
               ),
             ),
-          chips(l10n.categoryLabel, [
-            for (final c in categories)
-              ChoiceChip(
-                avatar: Text(c.emoji),
-                label: Text(categoryLabel(l10n, c)),
-                selected: _categoryId == c.id,
-                onSelected: (s) =>
-                    setState(() => _categoryId = s ? c.id : null),
-              ),
-          ]),
-          chips(l10n.paidFrom, error: _showErrors && _accountId == null, [
-            for (final a in accounts)
-              ChoiceChip(
-                avatar: Icon(accountKindIcon(a.kind), size: 18),
-                label: Text(a.name),
-                selected: _accountId == a.id,
-                onSelected: (_) => setState(() => _accountId = a.id),
-              ),
-          ]),
+          if (_type != TxType.transfer)
+            chips(l10n.categoryLabel, [
+              for (final c in categories)
+                ChoiceChip(
+                  avatar: Text(c.emoji),
+                  label: Text(categoryLabel(l10n, c)),
+                  selected: _categoryId == c.id,
+                  onSelected: (s) =>
+                      setState(() => _categoryId = s ? c.id : null),
+                ),
+            ]),
+          chips(
+            switch (_type) {
+              TxType.income => l10n.paidInto,
+              TxType.transfer => l10n.fromAccount,
+              _ => l10n.paidFrom,
+            },
+            error: _showErrors && _accountId == null,
+            [
+              for (final a in accounts)
+                ChoiceChip(
+                  avatar: Icon(accountKindIcon(a.kind), size: 18),
+                  label: Text(a.name),
+                  selected: _accountId == a.id,
+                  onSelected: (_) => setState(() {
+                    _accountId = a.id;
+                    if (_toAccountId == a.id) _toAccountId = null;
+                  }),
+                ),
+            ],
+          ),
+          if (_type == TxType.transfer)
+            chips(
+              l10n.toAccountLabel,
+              error:
+                  _showErrors &&
+                  (_toAccountId == null || _toAccountId == _accountId),
+              [
+                for (final a in accounts)
+                  if (a.id != _accountId)
+                    ChoiceChip(
+                      avatar: Icon(accountKindIcon(a.kind), size: 18),
+                      label: Text(a.name),
+                      selected: _toAccountId == a.id,
+                      onSelected: (_) => setState(() => _toAccountId = a.id),
+                    ),
+              ],
+            ),
           chips(l10n.responsible, [
             for (final p in profiles)
               ChoiceChip(
@@ -507,14 +583,28 @@ class _RecurringEditorScreenState extends ConsumerState<RecurringEditorScreen> {
               ),
           ]),
           const SizedBox(height: 8),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(l10n.recordAutomatically),
-            subtitle: Text(
-              _auto ? l10n.recordAutomaticallyOn : l10n.recordAutomaticallyOff,
+          chips(l10n.amountKindLabel, [
+            ChoiceChip(
+              avatar: const Icon(Icons.lock_outline, size: 18),
+              label: Text(l10n.amountFixed),
+              selected: _auto,
+              onSelected: (_) => setState(() => _auto = true),
             ),
-            value: _auto,
-            onChanged: (v) => setState(() => _auto = v),
+            ChoiceChip(
+              avatar: const Icon(Icons.edit_outlined, size: 18),
+              label: Text(l10n.amountVaries),
+              selected: !_auto,
+              onSelected: (_) => setState(() => _auto = false),
+            ),
+          ]),
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              _auto ? l10n.amountFixedHelp : l10n.amountVariesHelp,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
           ),
           const SizedBox(height: 16),
           FilledButton(

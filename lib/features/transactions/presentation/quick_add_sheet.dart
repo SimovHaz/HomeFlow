@@ -14,6 +14,7 @@ import '../../accounts/domain/account.dart';
 import '../../accounts/presentation/account_editor_sheet.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../categories/data/category_repository.dart';
+import '../../categories/domain/category.dart';
 import '../../profiles/data/active_profile.dart';
 import '../../profiles/data/profile_repository.dart';
 import '../../profiles/domain/profile.dart';
@@ -22,17 +23,17 @@ import '../data/transaction_repository.dart';
 import '../domain/entry_defaults.dart';
 import '../domain/transaction.dart';
 
-/// The four types offered in quick add (adjustments live on the account).
-const quickAddTypes = [
-  TxType.expense,
-  TxType.withdrawal,
-  TxType.deposit,
-  TxType.transfer,
-];
+/// The three kinds offered in quick add: Spend, Receive, Move. Balance fixes
+/// live on the account screen.
+const quickAddTypes = [TxType.expense, TxType.income, TxType.transfer];
 
 /// Opens the quick-add sheet. Pass [editing] to edit an existing entry, or
 /// initial values to pre-fill (e.g. from a shopping list item). Resolves to
 /// the saved transaction, or null if dismissed.
+///
+/// [confirming]: a scheduled occurrence to confirm. The sheet opens with its
+/// expected values and returns the edited entry *without saving it*: the
+/// caller records it (see `confirmOccurrence`).
 Future<Txn?> showQuickAddSheet(
   BuildContext context, {
   Txn? editing,
@@ -42,6 +43,7 @@ Future<Txn?> showQuickAddSheet(
   String? categoryId,
   String? accountId,
   String? needId,
+  Txn? confirming,
 }) async {
   final messenger = ScaffoldMessenger.maybeOf(context);
   final l10n = AppLocalizations.of(context);
@@ -58,9 +60,13 @@ Future<Txn?> showQuickAddSheet(
       initialCategoryId: categoryId,
       initialAccountId: accountId,
       needId: needId,
+      confirming: confirming,
     ),
   );
-  if (saved != null && editing == null && messenger != null) {
+  if (saved != null &&
+      editing == null &&
+      confirming == null &&
+      messenger != null) {
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(
@@ -95,9 +101,11 @@ class QuickAddSheet extends ConsumerStatefulWidget {
     this.initialCategoryId,
     this.initialAccountId,
     this.needId,
+    this.confirming,
   });
 
   final Txn? editing;
+  final Txn? confirming;
   final TxType? initialType;
   final int? initialAmountMinor;
   final String? initialNote;
@@ -116,6 +124,7 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
   /// After tapping a preset, the next keypad digit starts a new amount.
   bool _replaceOnType = false;
   String? _categoryId;
+  String? _refundForCategoryId;
   String? _accountId;
   String? _toAccountId;
   PaymentMethod? _method;
@@ -130,9 +139,10 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
   @override
   void initState() {
     super.initState();
-    final e = widget.editing;
+    final e = widget.editing ?? widget.confirming;
     if (e != null) {
       _type = e.type;
+      _refundForCategoryId = e.refundForCategoryId;
       _amount = Money.toInput(e.amountMinor.abs());
       _categoryId = e.categoryId;
       _accountId = e.accountId;
@@ -150,9 +160,13 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
     }
     _note.text = widget.initialNote ?? '';
     _profileId = ref.read(activeProfileProvider)?.id;
-    _categoryId = widget.initialCategoryId ?? _defaults.categoryId;
+    _categoryId = widget.initialCategoryId ?? _defaults.categoryFor(_type);
     _applyAccountDefaults(preferred: widget.initialAccountId);
   }
+
+  /// Type can't change for scheduled entries: it's part of the schedule.
+  bool get _typeLocked =>
+      widget.confirming != null || widget.editing?.source == TxSource.recurring;
 
   @override
   void dispose() {
@@ -181,17 +195,15 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
         : exists(remembered)
         ? remembered
         : accounts.first.id;
-    if (_type == TxType.transfer || _type == TxType.withdrawal) {
+    if (_type == TxType.transfer) {
       final rememberedTo = _defaults.toAccountByType[_type.name];
       if (exists(rememberedTo) && rememberedTo != _accountId) {
         _toAccountId = rememberedTo;
-      } else if (_type == TxType.transfer) {
+      } else {
         _toAccountId = accounts
             .where((a) => a.id != _accountId)
             .firstOrNull
             ?.id;
-      } else {
-        _toAccountId = null;
       }
     } else {
       _toAccountId = null;
@@ -261,7 +273,65 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
     HapticFeedback.selectionClick();
     setState(() {
       _type = t;
+      _categoryId = _defaults.categoryFor(t);
+      _refundForCategoryId = null;
       _applyAccountDefaults(preferred: _accountId);
+    });
+  }
+
+  void _swapAccounts() {
+    if (_toAccountId == null || _accountId == null) return;
+    HapticFeedback.selectionClick();
+    setState(() {
+      final from = _accountId;
+      _accountId = _toAccountId;
+      _toAccountId = from;
+    });
+  }
+
+  /// "Take cash": from a shared (or my bank) account into my cash wallet,
+  /// creating the wallet the first time.
+  void _takeCash() {
+    final profileId = _profileId;
+    final hid = ref.read(householdIdProvider);
+    if (profileId == null || hid == null) return;
+    HapticFeedback.selectionClick();
+    final accounts = _accounts;
+    var wallet = accounts
+        .where(
+          (a) => a.ownerProfileId == profileId && a.kind == AccountKind.cash,
+        )
+        .firstOrNull
+        ?.id;
+    if (wallet == null) {
+      final profile = (ref.read(profilesProvider).value ?? const <Profile>[])
+          .where((p) => p.id == profileId)
+          .firstOrNull;
+      wallet = ref
+          .read(accountRepositoryProvider)
+          .createWallet(
+            hid,
+            name: AppLocalizations.of(context).walletName(profile?.name ?? ''),
+            ownerProfileId: profileId,
+          );
+    }
+    final current = accounts.where((a) => a.id == _accountId).firstOrNull;
+    final source = current != null && current.kind != AccountKind.cash
+        ? current
+        : accounts
+                  .where((a) => a.isShared && a.kind == AccountKind.bank)
+                  .firstOrNull ??
+              accounts
+                  .where(
+                    (a) =>
+                        a.ownerProfileId == profileId &&
+                        a.kind == AccountKind.bank,
+                  )
+                  .firstOrNull;
+    setState(() {
+      _toAccountId = wallet;
+      if (source != null) _accountId = source.id;
+      if (_accountId == wallet) _accountId = null;
     });
   }
 
@@ -307,36 +377,46 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
       return;
     }
     final hid = ref.read(householdIdProvider);
-    final uid = ref.read(authRepositoryProvider).currentUser?.uid;
-    if (hid == null || uid == null) return;
-    final repo = ref.read(transactionRepositoryProvider);
-    final e = widget.editing;
+    // Confirming a scheduled entry keeps its planned author: no auth read.
+    final uid = widget.confirming != null
+        ? widget.confirming!.createdByUid
+        : ref.read(authRepositoryProvider).currentUser?.uid;
+    if (widget.confirming == null && (hid == null || uid == null)) return;
+    final e = widget.editing ?? widget.confirming;
     final draft = Txn(
       id: e?.id ?? '',
       type: _type,
       amountMinor: _amountMinor!,
       accountId: _accountId!,
-      toAccountId: _type == TxType.transfer || _type == TxType.withdrawal
-          ? _toAccountId
-          : null,
+      toAccountId: _type == TxType.transfer ? _toAccountId : null,
       profileId: _profileId!,
-      categoryId: _type == TxType.expense ? _categoryId : null,
+      categoryId: _type == TxType.transfer ? null : _categoryId,
+      refundForCategoryId:
+          _type == TxType.income && _categoryId == refundCategoryId
+          ? _refundForCategoryId
+          : null,
       paymentMethod: _type == TxType.expense ? _method : null,
       note: _note.text.trim(),
       occurredAt: _date ?? DateTime.now(),
-      createdByUid: e?.createdByUid ?? uid,
+      createdByUid: e?.createdByUid ?? uid!,
       source:
           e?.source ??
           (widget.needId != null ? TxSource.need : TxSource.manual),
       recurringPaymentId: e?.recurringPaymentId,
       needId: e?.needId ?? widget.needId,
     );
+    if (widget.confirming != null) {
+      HapticFeedback.mediumImpact();
+      Navigator.of(context).pop(draft);
+      return;
+    }
+    final repo = ref.read(transactionRepositoryProvider);
     final Txn saved;
     if (e != null) {
-      repo.replace(hid, e, draft);
+      repo.replace(hid!, e, draft);
       saved = draft;
     } else {
-      saved = repo.add(hid, draft);
+      saved = repo.add(hid!, draft);
     }
     ref.read(entryDefaultsProvider.notifier).remember(saved);
     HapticFeedback.mediumImpact();
@@ -350,10 +430,20 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
     // Rebuild when accounts/profiles/categories load or change.
     ref.watch(accountsProvider);
     final profiles = ref.watch(profilesProvider).value ?? const <Profile>[];
-    final categories = [
-      for (final c in ref.watch(categoriesProvider).value ?? const [])
+    final allCategories = [
+      for (final c in ref.watch(categoriesProvider).value ?? const <Category>[])
         if (!c.archived) c,
     ];
+    final spendCategories = [
+      for (final c in allCategories)
+        if (c.kind == CategoryKind.expense) c,
+    ];
+    final categories = _type == TxType.income
+        ? [
+            for (final c in allCategories)
+              if (c.kind == CategoryKind.income) c,
+          ]
+        : spendCategories;
     ref.watch(entryDefaultsProvider);
     _profileId ??= ref.watch(activeProfileProvider)?.id;
     final accounts = _accounts;
@@ -376,7 +466,10 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
           children: [
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: _TypeSelector(selected: _type, onChanged: _setType),
+              child: _TypeSelector(
+                selected: _type,
+                onChanged: _typeLocked ? null : _setType,
+              ),
             ),
             const SizedBox(height: 8),
             // Amount
@@ -425,7 +518,7 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
                 shrinkWrap: true,
                 padding: const EdgeInsets.only(top: 4),
                 children: [
-                  if (_type == TxType.expense)
+                  if (_type != TxType.transfer)
                     _ChipRow(
                       label: l10n.categoryLabel,
                       children: [
@@ -439,8 +532,58 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
                           ),
                       ],
                     ),
+                  if (_type == TxType.income && _categoryId == refundCategoryId)
+                    _ChipRow(
+                      label: l10n.refundFor,
+                      children: [
+                        for (final c in spendCategories)
+                          ChoiceChip(
+                            avatar: Text(c.emoji),
+                            label: Text(categoryLabel(l10n, c)),
+                            selected: _refundForCategoryId == c.id,
+                            onSelected: (s) => setState(
+                              () => _refundForCategoryId = s ? c.id : null,
+                            ),
+                          ),
+                      ],
+                    ),
+                  if (_type == TxType.transfer && !_typeLocked)
+                    Padding(
+                      padding: const EdgeInsetsDirectional.fromSTEB(
+                        12,
+                        4,
+                        12,
+                        0,
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Flexible(
+                            child: ActionChip(
+                              avatar: const Icon(
+                                Icons.payments_outlined,
+                                size: 18,
+                              ),
+                              label: Text(
+                                l10n.takeCash,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              onPressed: _takeCash,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          IconButton(
+                            tooltip: l10n.swapAccounts,
+                            icon: const Icon(Icons.swap_vert),
+                            onPressed: _toAccountId == null
+                                ? null
+                                : _swapAccounts,
+                          ),
+                        ],
+                      ),
+                    ),
                   _ChipRow(
-                    label: _type == TxType.deposit
+                    label: _type == TxType.income
                         ? l10n.intoAccount
                         : l10n.fromAccount,
                     error: _showError && _accountId == null,
@@ -458,23 +601,11 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
                         ),
                     ],
                   ),
-                  if (_type == TxType.transfer || _type == TxType.withdrawal)
+                  if (_type == TxType.transfer)
                     _ChipRow(
-                      label: _type == TxType.withdrawal
-                          ? l10n.takenInto
-                          : l10n.toAccountLabel,
-                      error:
-                          _showError &&
-                          _type == TxType.transfer &&
-                          _toAccountId == null,
+                      label: l10n.toAccountLabel,
+                      error: _showError && _toAccountId == null,
                       children: [
-                        if (_type == TxType.withdrawal)
-                          ChoiceChip(
-                            label: Text(l10n.notTracked),
-                            selected: _toAccountId == null,
-                            onSelected: (_) =>
-                                setState(() => _toAccountId = null),
-                          ),
                         for (final a in accounts)
                           if (a.id != _accountId)
                             ChoiceChip(
@@ -556,7 +687,11 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
               child: FilledButton(
                 onPressed: _save,
                 child: Text(
-                  widget.editing != null ? l10n.save : l10n.addEntry,
+                  widget.confirming != null
+                      ? l10n.confirm
+                      : widget.editing != null
+                      ? l10n.save
+                      : l10n.addEntry,
                   style: const TextStyle(fontSize: 17),
                 ),
               ),
@@ -572,7 +707,9 @@ class _TypeSelector extends StatelessWidget {
   const _TypeSelector({required this.selected, required this.onChanged});
 
   final TxType selected;
-  final ValueChanged<TxType> onChanged;
+
+  /// null: the type is fixed (scheduled entries); only the selected one shows.
+  final ValueChanged<TxType>? onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -581,47 +718,48 @@ class _TypeSelector extends StatelessWidget {
     return Row(
       children: [
         for (final t in quickAddTypes)
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 3),
-              child: Material(
-                color: t == selected
-                    ? scheme.primaryContainer
-                    : scheme.surfaceContainerHighest.withValues(alpha: 0.5),
-                borderRadius: BorderRadius.circular(14),
-                child: InkWell(
+          if (onChanged != null || t == selected)
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 3),
+                child: Material(
+                  color: t == selected
+                      ? scheme.primaryContainer
+                      : scheme.surfaceContainerHighest.withValues(alpha: 0.5),
                   borderRadius: BorderRadius.circular(14),
-                  onTap: () => onChanged(t),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    child: Column(
-                      children: [
-                        Icon(
-                          txTypeIcon(t),
-                          size: 22,
-                          color: t == selected
-                              ? scheme.onPrimaryContainer
-                              : scheme.onSurfaceVariant,
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          txTypeLabel(l10n, t),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.labelMedium
-                              ?.copyWith(
-                                fontWeight: t == selected
-                                    ? FontWeight.w600
-                                    : FontWeight.w400,
-                              ),
-                        ),
-                      ],
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(14),
+                    onTap: onChanged == null ? null : () => onChanged!(t),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: Column(
+                        children: [
+                          Icon(
+                            txTypeIcon(t),
+                            size: 22,
+                            color: t == selected
+                                ? scheme.onPrimaryContainer
+                                : scheme.onSurfaceVariant,
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            txTypeLabel(l10n, t),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.labelMedium
+                                ?.copyWith(
+                                  fontWeight: t == selected
+                                      ? FontWeight.w600
+                                      : FontWeight.w400,
+                                ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
-          ),
       ],
     );
   }

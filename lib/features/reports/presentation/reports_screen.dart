@@ -56,11 +56,15 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         if (Dates.sameMonth(t.occurredAt, _month)) t,
     ];
     final prevMonth = Dates.addMonths(_month, -1);
-    final s = MonthlySummary.from(thisMonth);
+    final owners = {
+      for (final a in ref.watch(accountMapProvider).values)
+        a.id: a.ownerProfileId,
+    };
+    final s = MonthlySummary.from(thisMonth, accountOwners: owners);
     final prev = MonthlySummary.from([
       for (final t in all)
         if (Dates.sameMonth(t.occurredAt, prevMonth)) t,
-    ]);
+    ], accountOwners: owners);
     final trend = [
       for (var i = _trendMonths - 1; i >= 0; i--)
         (
@@ -128,6 +132,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                           ..._categoryBars(context, s, prev, thisMonth, fmt),
                         ],
                         ..._parentSection(context, s, fmt),
+                        ..._incomeBars(context, s, thisMonth, fmt),
                         if (s.totalExpenses > 0) ...[
                           SectionHeader(l10n.cashVsCard),
                           _StackedBar(
@@ -200,8 +205,10 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
   ) {
     final l10n = AppLocalizations.of(context);
     final cats = ref.watch(categoryMapProvider);
-    final entries = s.expensesByCategory.entries.toList()
-      ..sort((a, b) => b.value.compareTo(a.value));
+    final entries =
+        s.expensesByCategory.entries.where((e) => e.value > 0).toList()
+          ..sort((a, b) => b.value.compareTo(a.value));
+    if (entries.isEmpty) return [];
     final max = entries.first.value;
     return [
       for (final e in entries) ...[
@@ -225,7 +232,52 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         ),
         if (_expandedCategory == e.key)
           for (final t in txns)
-            if (t.type == TxType.expense && t.categoryId == e.key)
+            if ((t.type == TxType.expense && t.categoryId == e.key) ||
+                (t.isRefund &&
+                    (t.refundForCategoryId ?? refundCategoryId) == e.key))
+              TxnTile(txn: t),
+      ],
+    ];
+  }
+
+  List<Widget> _incomeBars(
+    BuildContext context,
+    MonthlySummary s,
+    List<Txn> txns,
+    String Function(int) fmt,
+  ) {
+    final l10n = AppLocalizations.of(context);
+    final cats = ref.watch(categoryMapProvider);
+    final entries =
+        s.incomeByCategory.entries.where((e) => e.value > 0).toList()
+          ..sort((a, b) => b.value.compareTo(a.value));
+    if (entries.isEmpty) return [];
+    final max = entries.first.value;
+    return [
+      SectionHeader(l10n.incomeByCategory),
+      for (final e in entries) ...[
+        _BarRow(
+          leading: Text(
+            cats[e.key]?.emoji ?? '➕',
+            style: const TextStyle(fontSize: 20),
+          ),
+          label: cats[e.key] == null
+              ? l10n.uncategorized
+              : categoryLabel(l10n, cats[e.key]!),
+          value: e.value,
+          max: max,
+          color: Color(cats[e.key]?.color ?? 0xFF9E9E9E),
+          valueText: fmt(e.value),
+          expanded: _expandedCategory == 'in:${e.key}',
+          onTap: () => setState(
+            () => _expandedCategory = _expandedCategory == 'in:${e.key}'
+                ? ''
+                : 'in:${e.key}',
+          ),
+        ),
+        if (_expandedCategory == 'in:${e.key}')
+          for (final t in txns)
+            if (t.type == TxType.income && !t.isRefund && t.categoryId == e.key)
               TxnTile(txn: t),
       ],
     ];
@@ -458,10 +510,8 @@ class _SummaryCard extends ConsumerWidget {
                 stat(l10n.totalTaken, taken, null),
                 stat(
                   l10n.net,
-                  summary.totalIncoming - now,
-                  summary.totalIncoming - now >= 0
-                      ? colors.incoming
-                      : colors.outgoing,
+                  summary.net,
+                  summary.net >= 0 ? colors.incoming : colors.outgoing,
                 ),
               ],
             ),

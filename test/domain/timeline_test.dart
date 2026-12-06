@@ -52,24 +52,20 @@ void main() {
     expect(f.matches(txn('c', DateTime(2026, 3, 5))), isFalse);
     expect(
       f.matches(
-        txn('d', DateTime(2026, 3, 5), profile: 'p2', type: TxType.deposit),
+        txn('d', DateTime(2026, 3, 5), profile: 'p2', type: TxType.income),
       ),
       isFalse,
     );
   });
 
-  test('money flow: transfers and withdrawals into accounts are internal', () {
+  test('money flow: moves are internal', () {
     expect(txn('a', DateTime(2026)).flow, MoneyFlow.outgoing);
     expect(
       txn('b', DateTime(2026), type: TxType.transfer, to: 'a2').flow,
       MoneyFlow.internal,
     );
     expect(
-      txn('c', DateTime(2026), type: TxType.withdrawal, to: 'a2').flow,
-      MoneyFlow.internal,
-    );
-    expect(
-      txn('d', DateTime(2026), type: TxType.deposit).flow,
+      txn('d', DateTime(2026), type: TxType.income).flow,
       MoneyFlow.incoming,
     );
   });

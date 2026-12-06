@@ -52,16 +52,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get comingSoon => 'قريبًا';
 
   @override
-  String get txExpense => 'مصروف';
+  String get txExpense => 'صرف';
 
   @override
-  String get txWithdrawal => 'مبلغ مسحوب';
-
-  @override
-  String get txDeposit => 'مبلغ مضاف';
-
-  @override
-  String get txTransfer => 'تحويل';
+  String get txTransfer => 'نقل';
 
   @override
   String somethingWentWrong(Object error) {
@@ -225,7 +219,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get addNeedHint => 'أضف عنصرًا، مثال: «2 حليب»';
 
   @override
-  String get addScheduled => 'دفعة جديدة';
+  String get addScheduled => 'إدخال مجدول جديد';
 
   @override
   String get adjustBalance => 'تعديل الرصيد';
@@ -498,9 +492,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'الإيجار، الإنترنت، التأمين… أضفها مرة واحدة وستُسجَّل تلقائيًا.';
 
   @override
-  String get notTracked => 'غير متتبَّع';
-
-  @override
   String get noteHint => 'ملاحظة (اختياري)';
 
   @override
@@ -552,15 +543,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get quantity => 'الكمية';
 
   @override
-  String get recordAutomatically => 'تسجيل تلقائي';
-
-  @override
-  String get recordAutomaticallyOff => 'تؤكد كل دفعة عند موعدها.';
-
-  @override
-  String get recordAutomaticallyOn => 'تُسجَّل في موعدها عند فتح التطبيق.';
-
-  @override
   String get recordExpense => 'تسجيل المصروف';
 
   @override
@@ -588,7 +570,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get scheduledNameLabel => 'الاسم';
 
   @override
-  String get scheduledPayments => 'الدفعات المجدولة';
+  String get scheduledPayments => 'المجدولة';
 
   @override
   String get scheduledVsOccasional => 'مجدول أم عرضي';
@@ -634,9 +616,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get stoppedSection => 'متوقفة أو منتهية';
-
-  @override
-  String get takenInto => 'وُضع في';
 
   @override
   String get timelineEmpty =>
@@ -697,4 +676,67 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get yesterday => 'أمس';
+
+  @override
+  String get txIncome => 'دخل';
+
+  @override
+  String get catSalary => 'راتب';
+
+  @override
+  String get catAllowances => 'منح';
+
+  @override
+  String get catRefund => 'استرداد';
+
+  @override
+  String get catGift => 'هدية';
+
+  @override
+  String get catOtherIncome => 'دخل آخر';
+
+  @override
+  String get incomeByCategory => 'الدخل حسب الفئة';
+
+  @override
+  String walletName(String name) {
+    return 'نقود $name';
+  }
+
+  @override
+  String get refundFor => 'استرداد عن';
+
+  @override
+  String get takeCash => 'سحب نقود';
+
+  @override
+  String get swapAccounts => 'تبديل الحسابين';
+
+  @override
+  String get expected => 'متوقع';
+
+  @override
+  String get scheduledIncomeHint => 'مثال: الراتب، المنح العائلية';
+
+  @override
+  String get scheduledMoveHint => 'مثال: الادخار، نقود الأسبوع';
+
+  @override
+  String get paidInto => 'يُودع في';
+
+  @override
+  String get amountKindLabel => 'المبلغ';
+
+  @override
+  String get amountFixed => 'ثابت';
+
+  @override
+  String get amountVaries => 'متغير';
+
+  @override
+  String get amountFixedHelp => 'يُسجَّل تلقائيًا في موعده عند فتح التطبيق.';
+
+  @override
+  String get amountVariesHelp =>
+      'في موعده ينتظر في السجل لتُدخل المبلغ الفعلي.';
 }

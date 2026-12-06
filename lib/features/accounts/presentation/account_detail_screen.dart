@@ -97,20 +97,20 @@ class AccountDetailScreen extends ConsumerWidget {
               child: Row(
                 children: [
                   _Action(
-                    icon: Icons.south_west,
-                    label: l10n.txDeposit,
+                    icon: txTypeIcon(TxType.income),
+                    label: l10n.txIncome,
                     onTap: () => showQuickAddSheet(
                       context,
-                      type: TxType.deposit,
+                      type: TxType.income,
                       accountId: account.id,
                     ),
                   ),
                   _Action(
-                    icon: Icons.payments_outlined,
-                    label: l10n.txWithdrawal,
+                    icon: txTypeIcon(TxType.expense),
+                    label: l10n.txExpense,
                     onTap: () => showQuickAddSheet(
                       context,
-                      type: TxType.withdrawal,
+                      type: TxType.expense,
                       accountId: account.id,
                     ),
                   ),

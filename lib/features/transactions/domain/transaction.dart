@@ -1,25 +1,56 @@
 import '../../../core/firestore/json.dart';
 
-/// What happened to the money. Labels in the UI:
-/// expense = "Expense", withdrawal = "Money taken", deposit = "Money added".
+/// What happened to the money. UI labels: Spend, Receive, Move.
+///
+/// Older households stored two more types, `withdrawal` ("money taken") and
+/// `deposit` ("money added"). [Txn.fromJson] reads them as [transfer],
+/// [expense] or [income] (see [legacyType]).
 enum TxType {
-  /// Money spent. Leaves [Txn.accountId].
+  /// Money leaves the household (a purchase, a bill). Leaves [Txn.accountId].
   expense,
 
-  /// A parent takes money out of [Txn.accountId] (e.g. joint account), either
-  /// into one of the household's accounts ([Txn.toAccountId], e.g. their cash
-  /// wallet) or out of the tracked accounts entirely. Never an expense.
-  withdrawal,
+  /// Money comes in to [Txn.accountId]: salary, allowance, gift, refund.
+  income,
 
-  /// Money coming in to [Txn.accountId] (salary, refund, top-up).
-  deposit,
-
-  /// Internal move from [Txn.accountId] to [Txn.toAccountId].
+  /// Money changes pocket: from [Txn.accountId] to [Txn.toAccountId].
+  /// Taking cash out of the joint account into your wallet is a move.
   transfer,
 
-  /// Manual balance correction. [Txn.amountMinor] is signed.
+  /// Manual balance correction ("Fix balance"). [Txn.amountMinor] is signed.
   adjustment,
 }
+
+/// Category id of refunds. A refund is an [TxType.income] entry with this
+/// category; [Txn.refundForCategoryId] says which spending it reduces.
+const refundCategoryId = 'refund';
+
+/// Category id used for legacy "money taken" entries with no destination.
+const otherCategoryId = 'other';
+
+/// Category id used for legacy "money added" entries.
+const otherIncomeCategoryId = 'other_income';
+
+/// Maps a stored type name to the current model. Returns the type and, for
+/// legacy entries without one, a category to use.
+({TxType type, String? category}) legacyType(String? name, String? toAccount) =>
+    switch (name) {
+      'deposit' => (type: TxType.income, category: otherIncomeCategoryId),
+      'withdrawal' when toAccount != null => (
+        type: TxType.transfer,
+        category: null,
+      ),
+      'withdrawal' => (type: TxType.expense, category: otherCategoryId),
+      _ => (
+        type:
+            TxType.values.where((t) => t.name == name).firstOrNull ??
+            TxType.expense,
+        category: null,
+      ),
+    };
+
+/// True when a stored type name is from the old five-type model.
+bool isLegacyTypeName(String? name) =>
+    name == 'deposit' || name == 'withdrawal';
 
 enum PaymentMethod { cash, card, bankTransfer }
 
@@ -49,6 +80,7 @@ class Txn {
     this.source = TxSource.manual,
     this.recurringPaymentId,
     this.needId,
+    this.refundForCategoryId,
   });
 
   final String id;
@@ -70,6 +102,11 @@ class Txn {
   final String? recurringPaymentId;
   final String? needId;
 
+  /// For refunds: the spend category whose spending this reduces.
+  final String? refundForCategoryId;
+
+  bool get isRefund => type == TxType.income && categoryId == refundCategoryId;
+
   Txn copyWith({
     String? id,
     TxType? type,
@@ -82,6 +119,7 @@ class Txn {
     String? note,
     DateTime? occurredAt,
     String? createdByUid,
+    String? Function()? refundForCategoryId,
   }) => Txn(
     id: id ?? this.id,
     type: type ?? this.type,
@@ -97,18 +135,17 @@ class Txn {
     source: source,
     recurringPaymentId: recurringPaymentId,
     needId: needId,
+    refundForCategoryId: refundForCategoryId != null
+        ? refundForCategoryId()
+        : this.refundForCategoryId,
   );
 
   /// Money direction from the household's point of view.
   MoneyFlow get flow => switch (type) {
     TxType.expense => MoneyFlow.outgoing,
-    TxType.deposit => MoneyFlow.incoming,
+    TxType.income => MoneyFlow.incoming,
     TxType.adjustment =>
       amountMinor >= 0 ? MoneyFlow.incoming : MoneyFlow.outgoing,
-    // Taken into another tracked account: internal. Taken out of the tracked
-    // accounts entirely: it leaves, but it's still not an expense.
-    TxType.withdrawal =>
-      toAccountId == null ? MoneyFlow.outgoing : MoneyFlow.internal,
     TxType.transfer => MoneyFlow.internal,
   };
 
@@ -126,10 +163,8 @@ class Txn {
     if (toAccountId != null && toAccountId == accountId) {
       return 'source and destination must differ';
     }
-    if (toAccountId != null &&
-        type != TxType.transfer &&
-        type != TxType.withdrawal) {
-      return 'only transfers and withdrawals have a destination';
+    if (toAccountId != null && type != TxType.transfer) {
+      return 'only moves have a destination';
     }
     return null;
   }
@@ -137,8 +172,7 @@ class Txn {
   /// How this transaction changes each account's balance.
   Map<String, int> get balanceDeltas => switch (type) {
     TxType.expense => {accountId: -amountMinor},
-    TxType.deposit || TxType.adjustment => {accountId: amountMinor},
-    TxType.withdrawal ||
+    TxType.income || TxType.adjustment => {accountId: amountMinor},
     TxType.transfer => {accountId: -amountMinor, ?toAccountId: amountMinor},
   };
 
@@ -156,18 +190,21 @@ class Txn {
     'source': source.name,
     'recurringPaymentId': recurringPaymentId,
     'needId': needId,
+    'refundForCategoryId': refundForCategoryId,
   };
 
   factory Txn.fromJson(String id, Json json) {
     final method = json['paymentMethod'];
+    final toAccount = json['toAccountId'] as String?;
+    final legacy = legacyType(json['type'] as String?, toAccount);
     return Txn(
       id: id,
-      type: readEnum(TxType.values, json['type'], TxType.expense),
+      type: legacy.type,
       amountMinor: readInt(json['amountMinor']),
       accountId: json['accountId'] as String? ?? '',
-      toAccountId: json['toAccountId'] as String?,
+      toAccountId: legacy.type == TxType.transfer ? toAccount : null,
       profileId: json['profileId'] as String? ?? '',
-      categoryId: json['categoryId'] as String?,
+      categoryId: json['categoryId'] as String? ?? legacy.category,
       paymentMethod: method == null
           ? null
           : readEnum(PaymentMethod.values, method, PaymentMethod.card),
@@ -177,6 +214,7 @@ class Txn {
       source: readEnum(TxSource.values, json['source'], TxSource.manual),
       recurringPaymentId: json['recurringPaymentId'] as String?,
       needId: json['needId'] as String?,
+      refundForCategoryId: json['refundForCategoryId'] as String?,
     );
   }
 }

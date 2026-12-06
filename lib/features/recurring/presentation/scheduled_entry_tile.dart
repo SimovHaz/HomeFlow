@@ -10,6 +10,8 @@ import '../../../core/widgets/date_label.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../categories/data/category_repository.dart';
+import '../../transactions/domain/transaction.dart';
+import '../../transactions/presentation/quick_add_sheet.dart';
 import '../data/recurring_repository.dart';
 import '../domain/recurring_payment.dart';
 
@@ -87,9 +89,12 @@ class AwaitingConfirmationCard extends ConsumerWidget {
               ),
               title: Text(u.payment.name),
               subtitle: Text(
+                '${u.payment.autoRecord ? '' : '${l10n.expected} '}'
                 '${Money.format(u.amountMinor, currency)} · '
                 '${relativeDayLabel(context, u.dueDate)}',
               ),
+              // Tap to enter the real amount; the check confirms as expected.
+              onTap: () => confirmOccurrence(context, ref, u, edit: true),
               trailing: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -113,17 +118,47 @@ class AwaitingConfirmationCard extends ConsumerWidget {
   }
 }
 
+/// The entry a due occurrence will record, with its expected values.
+Txn plannedEntry(UpcomingPayment u, String uid) {
+  final p = u.payment;
+  return Txn(
+    id: occurrenceTxnId(p.id, u.dueDate),
+    type: p.type,
+    amountMinor: u.amountMinor,
+    accountId: p.accountId,
+    toAccountId: p.type == TxType.transfer ? p.toAccountId : null,
+    profileId: p.profileId,
+    categoryId: p.type == TxType.transfer ? null : p.categoryId,
+    paymentMethod: p.type == TxType.expense ? PaymentMethod.bankTransfer : null,
+    note: p.name,
+    occurredAt: u.dueDate,
+    createdByUid: uid,
+    source: TxSource.recurring,
+    recurringPaymentId: p.id,
+  );
+}
+
 /// Records (or skips) the next due occurrence of a manual payment.
+/// [edit]: first open the add sheet so the parent can enter the real amount.
 Future<void> confirmOccurrence(
   BuildContext context,
   WidgetRef ref,
   UpcomingPayment u, {
   bool record = true,
+  bool edit = false,
 }) async {
   final l10n = AppLocalizations.of(context);
   final hid = ref.read(householdIdProvider);
   final uid = ref.read(authRepositoryProvider).currentUser?.uid;
   if (hid == null || uid == null) return;
+  Txn? confirmed;
+  if (edit) {
+    confirmed = await showQuickAddSheet(
+      context,
+      confirming: plannedEntry(u, uid),
+    );
+    if (confirmed == null || !context.mounted) return;
+  }
   HapticFeedback.mediumImpact();
   try {
     await ref
@@ -135,6 +170,7 @@ Future<void> confirmOccurrence(
           uid: uid,
           onlyNext: true,
           record: record,
+          confirmed: confirmed,
         );
   } catch (e) {
     if (context.mounted) {

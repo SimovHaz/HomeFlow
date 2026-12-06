@@ -14,10 +14,8 @@
   "createAction": "Create",
   "requiredField": "Required",
   "comingSoon": "Coming soon",
-  "txExpense": "Expense",
-  "txWithdrawal": "Money taken",
-  "txDeposit": "Money added",
-  "txTransfer": "Transfer",
+  "txExpense": "Spend",
+  "txTransfer": "Move",
   "somethingWentWrong": "Something went wrong: {error}",
   "@somethingWentWrong": {
     "placeholders": {
@@ -107,7 +105,7 @@
   "addEntry": "Add",
   "addFirstEntry": "Add the first one",
   "addNeedHint": "Add an item, e.g. \"2 milk\"",
-  "addScheduled": "New payment",
+  "addScheduled": "New scheduled entry",
   "adjustBalance": "Adjust balance",
   "adjustBalanceHelp": "Enter what the account really holds. The difference is recorded as an adjustment.",
   "adjustShort": "Adjust",
@@ -260,7 +258,6 @@
   "noEndDate": "None",
   "noMatches": "No entries match these filters.",
   "noScheduledHint": "Rent, internet, insurance… Add them once and they're recorded for you.",
-  "notTracked": "Not tracked",
   "noteHint": "Note (optional)",
   "nothingYet": "Nothing yet",
   "now": "Now",
@@ -295,9 +292,6 @@
     }
   },
   "quantity": "Quantity",
-  "recordAutomatically": "Record automatically",
-  "recordAutomaticallyOff": "You confirm each payment when it's due.",
-  "recordAutomaticallyOn": "Recorded on the due date, next time the app opens.",
   "recordExpense": "Record expense",
   "recordedFromSchedule": "Recorded from a scheduled payment",
   "responsible": "Responsible",
@@ -307,7 +301,7 @@
   "scheduled": "Scheduled",
   "scheduledNameHint": "e.g. Rent, Internet",
   "scheduledNameLabel": "Name",
-  "scheduledPayments": "Scheduled payments",
+  "scheduledPayments": "Scheduled",
   "scheduledVsOccasional": "Scheduled vs occasional",
   "sharedAccount": "Shared",
   "skip": "Skip",
@@ -329,7 +323,6 @@
   "stopScheduledBody": "No more payments will be recorded. Past payments stay in the timeline.",
   "stopScheduledTitle": "Stop this payment?",
   "stoppedSection": "Stopped or ended",
-  "takenInto": "Put into",
   "timelineEmpty": "Your shared timeline is empty. Tap + to record an expense in a few taps.",
   "toAccountLabel": "To",
   "toConfirm": "To confirm",
@@ -355,5 +348,32 @@
     }
   },
   "whoLabel": "Who",
-  "yesterday": "Yesterday"
+  "yesterday": "Yesterday",
+  "txIncome": "Receive",
+  "catSalary": "Salary",
+  "catAllowances": "Allowances",
+  "catRefund": "Refund",
+  "catGift": "Gift",
+  "catOtherIncome": "Other income",
+  "incomeByCategory": "Money in by category",
+  "walletName": "{name}'s cash",
+  "refundFor": "Refund for",
+  "takeCash": "Take cash",
+  "swapAccounts": "Swap accounts",
+  "expected": "Expected",
+  "scheduledIncomeHint": "e.g. Salary, Family allowance",
+  "scheduledMoveHint": "e.g. Savings, Weekly cash",
+  "paidInto": "Paid into",
+  "amountKindLabel": "Amount",
+  "amountFixed": "Fixed",
+  "amountVaries": "Varies",
+  "amountFixedHelp": "Recorded automatically on the due date, next time the app opens.",
+  "amountVariesHelp": "On the due date it waits in the timeline so you can enter the real amount.",
+  "@walletName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

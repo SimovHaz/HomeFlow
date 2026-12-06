@@ -10,6 +10,7 @@ class EntryDefaults {
     this.toAccountByType = const {},
     this.method,
     this.categoryId,
+    this.incomeCategoryId,
     this.amountCounts = const {},
   });
 
@@ -22,6 +23,16 @@ class EntryDefaults {
   final Map<String, String> toAccountByType;
   final PaymentMethod? method;
   final String? categoryId;
+
+  /// Last category used for money received.
+  final String? incomeCategoryId;
+
+  /// Category to pre-select for a new entry of [type].
+  String? categoryFor(TxType type) => switch (type) {
+    TxType.expense => categoryId,
+    TxType.income => incomeCategoryId ?? 'salary',
+    _ => null,
+  };
 
   /// Amount in minor units → times used (expenses only).
   final Map<int, int> amountCounts;
@@ -63,6 +74,9 @@ class EntryDefaults {
       categoryId: t.type == TxType.expense
           ? (t.categoryId ?? categoryId)
           : categoryId,
+      incomeCategoryId: t.type == TxType.income && !t.isRefund
+          ? (t.categoryId ?? incomeCategoryId)
+          : incomeCategoryId,
       amountCounts: counts,
     );
   }
@@ -72,6 +86,7 @@ class EntryDefaults {
     'toAccountByType': toAccountByType,
     'method': method?.name,
     'categoryId': categoryId,
+    'incomeCategoryId': incomeCategoryId,
     'amountCounts': {for (final e in amountCounts.entries) '${e.key}': e.value},
   });
 
@@ -91,6 +106,7 @@ class EntryDefaults {
             ? null
             : PaymentMethod.values.where((e) => e.name == m).firstOrNull,
         categoryId: j['categoryId'] as String?,
+        incomeCategoryId: j['incomeCategoryId'] as String?,
         amountCounts: {
           for (final e in (j['amountCounts'] as Map? ?? const {}).entries)
             int.parse(e.key as String): (e.value as num).toInt(),

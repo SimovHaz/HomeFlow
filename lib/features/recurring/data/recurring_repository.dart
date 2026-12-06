@@ -7,6 +7,7 @@ import '../../../core/firestore/json.dart';
 import '../../../core/firestore/paths.dart';
 import '../../../core/household_scope.dart';
 import '../../../core/utils/dates.dart';
+import '../../transactions/domain/transaction.dart';
 import '../domain/recurring_payment.dart';
 import '../domain/recurring_planner.dart';
 
@@ -153,6 +154,8 @@ class RecurringRepository {
   ///
   /// [onlyNext]: record just the first due occurrence (manual confirmation).
   /// [record]: false to skip the occurrence without recording it.
+  /// [confirmed]: with [onlyNext], the entry as the parent confirmed it
+  /// (real amount, date, account, note). Its id must be the planned one.
   /// Returns how many transactions were written.
   Future<int> processDue(
     String hid,
@@ -161,7 +164,7 @@ class RecurringRepository {
     required String uid,
     bool onlyNext = false,
     bool record = true,
-    int? amountOverride,
+    Txn? confirmed,
   }) async {
     final versions = await _loadVersions(hid, p.id);
     final ref = _col(hid).doc(p.id);
@@ -200,8 +203,8 @@ class RecurringRepository {
 
       if (record) {
         for (final o in fresh) {
-          final txn = amountOverride != null && onlyNext
-              ? o.txn.copyWith(amountMinor: amountOverride)
+          final txn = confirmed != null && onlyNext && confirmed.id == o.txn.id
+              ? confirmed
               : o.txn;
           tx.set(txnCol.doc(txn.id), txn.toJson());
           txn.balanceDeltas.forEach((aid, d) {

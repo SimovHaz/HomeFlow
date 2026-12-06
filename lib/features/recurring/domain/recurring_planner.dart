@@ -77,12 +77,19 @@ RecurringPlan planDueOccurrences({
         dueDate: due,
         txn: Txn(
           id: occurrenceTxnId(payment.id, due),
-          type: TxType.expense,
+          type: payment.type,
           amountMinor: amount,
           accountId: payment.accountId,
+          toAccountId: payment.type == TxType.transfer
+              ? payment.toAccountId
+              : null,
           profileId: payment.profileId,
-          categoryId: payment.categoryId,
-          paymentMethod: PaymentMethod.bankTransfer,
+          categoryId: payment.type == TxType.transfer
+              ? null
+              : payment.categoryId,
+          paymentMethod: payment.type == TxType.expense
+              ? PaymentMethod.bankTransfer
+              : null,
           note: payment.name,
           occurredAt: due,
           createdByUid: createdByUid,

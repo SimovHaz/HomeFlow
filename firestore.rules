@@ -92,9 +92,17 @@ service cloud.firestore {
           // phones generating the same occurrence hit the same document.
           && (request.resource.data.source != 'recurring'
               || tid.matches('rec_' + request.resource.data.recurringPaymentId + '_[0-9]{8}'));
-        // Recurring occurrences are snapshots: delete is fine, editing isn't
-        // (an update would also let a second generator overwrite the first).
-        allow update: if isMember(hid) && resource.data.source != 'recurring';
+        // An edit can't change where an entry came from. A recorded scheduled
+        // occurrence can be edited (real amount, date...), but only by a real
+        // edit, which stamps `editedAt` with the server time: a second
+        // generator re-writing the same occurrence never does, so it is
+        // denied and can't apply the balance change twice.
+        allow update: if isMember(hid)
+          && request.resource.data.amountMinor is int
+          && request.resource.data.get('source', null) == resource.data.get('source', null)
+          && request.resource.data.get('recurringPaymentId', null) == resource.data.get('recurringPaymentId', null)
+          && (resource.data.get('source', null) != 'recurring'
+              || request.resource.data.get('editedAt', null) == request.time);
         allow delete: if isMember(hid);
       }
 

@@ -184,25 +184,13 @@ abstract class AppLocalizations {
   /// No description provided for @txExpense.
   ///
   /// In en, this message translates to:
-  /// **'Expense'**
+  /// **'Spend'**
   String get txExpense;
-
-  /// No description provided for @txWithdrawal.
-  ///
-  /// In en, this message translates to:
-  /// **'Money taken'**
-  String get txWithdrawal;
-
-  /// No description provided for @txDeposit.
-  ///
-  /// In en, this message translates to:
-  /// **'Money added'**
-  String get txDeposit;
 
   /// No description provided for @txTransfer.
   ///
   /// In en, this message translates to:
-  /// **'Transfer'**
+  /// **'Move'**
   String get txTransfer;
 
   /// No description provided for @somethingWentWrong.
@@ -490,7 +478,7 @@ abstract class AppLocalizations {
   /// No description provided for @addScheduled.
   ///
   /// In en, this message translates to:
-  /// **'New payment'**
+  /// **'New scheduled entry'**
   String get addScheduled;
 
   /// No description provided for @adjustBalance.
@@ -973,12 +961,6 @@ abstract class AppLocalizations {
   /// **'Rent, internet, insurance… Add them once and they\'re recorded for you.'**
   String get noScheduledHint;
 
-  /// No description provided for @notTracked.
-  ///
-  /// In en, this message translates to:
-  /// **'Not tracked'**
-  String get notTracked;
-
   /// No description provided for @noteHint.
   ///
   /// In en, this message translates to:
@@ -1057,24 +1039,6 @@ abstract class AppLocalizations {
   /// **'Quantity'**
   String get quantity;
 
-  /// No description provided for @recordAutomatically.
-  ///
-  /// In en, this message translates to:
-  /// **'Record automatically'**
-  String get recordAutomatically;
-
-  /// No description provided for @recordAutomaticallyOff.
-  ///
-  /// In en, this message translates to:
-  /// **'You confirm each payment when it\'s due.'**
-  String get recordAutomaticallyOff;
-
-  /// No description provided for @recordAutomaticallyOn.
-  ///
-  /// In en, this message translates to:
-  /// **'Recorded on the due date, next time the app opens.'**
-  String get recordAutomaticallyOn;
-
   /// No description provided for @recordExpense.
   ///
   /// In en, this message translates to:
@@ -1132,7 +1096,7 @@ abstract class AppLocalizations {
   /// No description provided for @scheduledPayments.
   ///
   /// In en, this message translates to:
-  /// **'Scheduled payments'**
+  /// **'Scheduled'**
   String get scheduledPayments;
 
   /// No description provided for @scheduledVsOccasional.
@@ -1218,12 +1182,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Stopped or ended'**
   String get stoppedSection;
-
-  /// No description provided for @takenInto.
-  ///
-  /// In en, this message translates to:
-  /// **'Put into'**
-  String get takenInto;
 
   /// No description provided for @timelineEmpty.
   ///
@@ -1338,6 +1296,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Yesterday'**
   String get yesterday;
+
+  /// No description provided for @txIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Receive'**
+  String get txIncome;
+
+  /// No description provided for @catSalary.
+  ///
+  /// In en, this message translates to:
+  /// **'Salary'**
+  String get catSalary;
+
+  /// No description provided for @catAllowances.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowances'**
+  String get catAllowances;
+
+  /// No description provided for @catRefund.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund'**
+  String get catRefund;
+
+  /// No description provided for @catGift.
+  ///
+  /// In en, this message translates to:
+  /// **'Gift'**
+  String get catGift;
+
+  /// No description provided for @catOtherIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Other income'**
+  String get catOtherIncome;
+
+  /// No description provided for @incomeByCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Money in by category'**
+  String get incomeByCategory;
+
+  /// No description provided for @walletName.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s cash'**
+  String walletName(String name);
+
+  /// No description provided for @refundFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund for'**
+  String get refundFor;
+
+  /// No description provided for @takeCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Take cash'**
+  String get takeCash;
+
+  /// No description provided for @swapAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Swap accounts'**
+  String get swapAccounts;
+
+  /// No description provided for @expected.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected'**
+  String get expected;
+
+  /// No description provided for @scheduledIncomeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Salary, Family allowance'**
+  String get scheduledIncomeHint;
+
+  /// No description provided for @scheduledMoveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Savings, Weekly cash'**
+  String get scheduledMoveHint;
+
+  /// No description provided for @paidInto.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid into'**
+  String get paidInto;
+
+  /// No description provided for @amountKindLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get amountKindLabel;
+
+  /// No description provided for @amountFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed'**
+  String get amountFixed;
+
+  /// No description provided for @amountVaries.
+  ///
+  /// In en, this message translates to:
+  /// **'Varies'**
+  String get amountVaries;
+
+  /// No description provided for @amountFixedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded automatically on the due date, next time the app opens.'**
+  String get amountFixedHelp;
+
+  /// No description provided for @amountVariesHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'On the due date it waits in the timeline so you can enter the real amount.'**
+  String get amountVariesHelp;
 }
 
 class _AppLocalizationsDelegate

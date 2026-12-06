@@ -94,7 +94,12 @@ class TransactionRepository {
   void replace(String hid, Txn before, Txn after) {
     final error = after.validate();
     if (error != null) throw ArgumentError(error);
-    final b = _db.batch()..set(_col(hid).doc(before.id), after.toJson());
+    final b = _db.batch()
+      ..set(_col(hid).doc(before.id), {
+        ...after.toJson(),
+        // Rules require it to edit a scheduled occurrence (see rules).
+        'editedAt': FieldValue.serverTimestamp(),
+      });
     _applyDeltas(b, hid, before.balanceDeltas, -1);
     _applyDeltas(b, hid, after.balanceDeltas, 1);
     _commit(b);
@@ -110,6 +115,32 @@ class TransactionRepository {
       });
     }
     _commit(b);
+  }
+
+  /// Rewrites entries stored with the old "money taken" / "money added" types
+  /// to the Spend / Receive / Move model. Balances don't change: the money
+  /// moved the same way. Safe to run repeatedly; returns how many it fixed.
+  Future<int> migrateLegacyTypes(String hid) async {
+    final s = await _col(hid)
+        .where('type', whereIn: ['deposit', 'withdrawal'])
+        .get();
+    if (s.docs.isEmpty) return 0;
+    var b = _db.batch();
+    var n = 0;
+    for (final d in s.docs) {
+      final t = Txn.fromJson(d.id, d.data());
+      b.update(d.reference, {
+        'type': t.type.name,
+        'categoryId': t.categoryId,
+        'toAccountId': t.toAccountId,
+      });
+      if (++n % 400 == 0) {
+        await b.commit();
+        b = _db.batch();
+      }
+    }
+    await b.commit();
+    return n;
   }
 
   /// Offline, a batch's future only completes once synced, so we don't await

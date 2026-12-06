@@ -67,10 +67,20 @@ Key rules the code relies on:
 - **Balances.** `accounts.balanceMinor` only changes via `FieldValue.increment`
   in the same batch that writes the transaction (`Txn.balanceDeltas`), so it's
   atomic and works offline.
-- **Transaction types.** Expense, Money taken (`withdrawal`), Money added
-  (`deposit`), Transfer, and Adjustment. Reports count only expenses as
-  spending; transfers and withdrawals are never double-counted
-  (`MonthlySummary`).
+- **Money model.** Every entry is Spend (`expense`), Receive (`income`) or
+  Move (`transfer`), plus Fix balance (`adjustment`) on the account screen.
+  Categories have a kind (spend or receive). A refund is income in the
+  `refund` category with `refundForCategoryId`: reports subtract it from that
+  category's spending instead of counting it as income. "Money taken" is a
+  move into an account a parent owns from one they don't, usually their cash
+  wallet ("Take cash" creates it). Moves are never counted as spending or
+  income (`MonthlySummary`). Entries from the old model (`withdrawal`,
+  `deposit`) are read as the new types and rewritten once on app start.
+- **Scheduled entries.** Any kind can be scheduled (rent, salary, monthly
+  savings move). A fixed amount is recorded automatically; a varying one waits
+  in the timeline and the parent confirms it with the real amount. Recorded
+  occurrences can be edited: rules require `editedAt` to be the server time,
+  which a duplicate generator write never has.
 - **Recurring payments.** Configuration and amount history (`versions`) are
   separate from the transactions they generate. Each occurrence is written as
   its own transaction with a snapshot of the amount (`amountOn`), under a
