@@ -7,6 +7,14 @@ import '../../auth/data/auth_repository.dart';
 import '../../categories/domain/category.dart';
 import '../../profiles/domain/profile.dart';
 import '../domain/household.dart';
+import '../domain/invite.dart';
+
+enum JoinError { notFound, expired, alreadyMember }
+
+class JoinException implements Exception {
+  const JoinException(this.error);
+  final JoinError error;
+}
 
 class HouseholdRepository {
   HouseholdRepository(this._db);
@@ -36,7 +44,6 @@ class HouseholdRepository {
   }) async {
     final householdRef = _db.collection(FsPaths.households).doc();
     final hid = householdRef.id;
-    final profileRef = _db.collection(FsPaths.profiles(hid)).doc();
     final batch = _db.batch()
       ..set(householdRef, {
         ...Household(
@@ -46,7 +53,64 @@ class HouseholdRepository {
           memberUids: [uid],
         ).toJson(),
         'createdAt': FieldValue.serverTimestamp(),
+      });
+    _addMemberWithProfile(batch, hid, uid, profileName, 0);
+    for (final c in defaultCategories) {
+      batch.set(_db.collection(FsPaths.categories(hid)).doc(c.id), c.toJson());
+    }
+    await batch.commit();
+  }
+
+  /// Creates a fresh invite code for [household].
+  Future<Invite> createInvite(Household household, String uid) async {
+    final invite = Invite(
+      code: Invite.generateCode(),
+      householdId: household.id,
+      householdName: household.name,
+      createdByUid: uid,
+      expiresAt: DateTime.now().add(Invite.validity),
+    );
+    await _db.collection(FsPaths.invites).doc(invite.code).set(invite.toJson());
+    return invite;
+  }
+
+  Future<Invite> lookupInvite(String code) async {
+    final snap = await _db.collection(FsPaths.invites).doc(code).get();
+    if (!snap.exists) throw const JoinException(JoinError.notFound);
+    final invite = Invite.fromJson(code, snap.data()!);
+    if (!invite.isValidAt(DateTime.now())) {
+      throw const JoinException(JoinError.expired);
+    }
+    return invite;
+  }
+
+  /// Adds the user to the invite's household with a new profile, and
+  /// consumes the invite, atomically. Security rules check the invite.
+  Future<void> join({
+    required Invite invite,
+    required String uid,
+    required String profileName,
+  }) async {
+    final hid = invite.householdId;
+    final batch = _db.batch()
+      ..update(_db.doc(FsPaths.household(hid)), {
+        'memberUids': FieldValue.arrayUnion([uid]),
+        'joinCode': invite.code,
       })
+      ..delete(_db.collection(FsPaths.invites).doc(invite.code));
+    _addMemberWithProfile(batch, hid, uid, profileName, 1);
+    await batch.commit();
+  }
+
+  void _addMemberWithProfile(
+    WriteBatch batch,
+    String hid,
+    String uid,
+    String profileName,
+    int index,
+  ) {
+    final profileRef = _db.collection(FsPaths.profiles(hid)).doc();
+    batch
       ..set(
         _db.collection(FsPaths.members(hid)).doc(uid),
         Member(uid: uid, lastProfileId: profileRef.id).toJson(),
@@ -56,14 +120,11 @@ class HouseholdRepository {
         Profile(
           id: profileRef.id,
           name: profileName,
-          avatar: '🙂',
-          color: 0xFF2E7D6B,
+          avatar: Profile.avatarChoices[index % Profile.avatarChoices.length],
+          color: Profile.colorChoices[index % Profile.colorChoices.length],
+          ownerUid: uid,
         ).toJson(),
       );
-    for (final c in defaultCategories) {
-      batch.set(_db.collection(FsPaths.categories(hid)).doc(c.id), c.toJson());
-    }
-    await batch.commit();
   }
 }
 

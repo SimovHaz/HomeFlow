@@ -33,6 +33,50 @@ class Profile {
 
   bool get hasPin => pinLength != null;
 
+  static const avatarChoices = [
+    '🧔',
+    '👩',
+    '👨',
+    '👱‍♀️',
+    '🧑',
+    '👩‍🦱',
+    '👨‍🦱',
+    '🧕',
+    '🦊',
+    '🐻',
+    '🐼',
+    '🦁',
+    '🐨',
+    '🐯',
+    '🌻',
+    '⭐',
+  ];
+
+  static const colorChoices = [
+    0xFF3D5A80,
+    0xFFE07A5F,
+    0xFF81B29A,
+    0xFFF2CC8F,
+    0xFF9C6ADE,
+    0xFF4DB6AC,
+    0xFFEF6F6C,
+    0xFF5C6BC0,
+  ];
+
+  Profile copyWith({
+    String? name,
+    String? avatar,
+    int? color,
+    int? Function()? pinLength,
+  }) => Profile(
+    id: id,
+    name: name ?? this.name,
+    avatar: avatar ?? this.avatar,
+    color: color ?? this.color,
+    ownerUid: ownerUid,
+    pinLength: pinLength != null ? pinLength() : this.pinLength,
+  );
+
   Json toJson() => {
     'name': name,
     'avatar': avatar,

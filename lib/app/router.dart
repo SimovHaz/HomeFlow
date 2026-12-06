@@ -6,9 +6,11 @@ import '../features/accounts/presentation/accounts_screen.dart';
 import '../features/auth/data/auth_repository.dart';
 import '../features/auth/presentation/sign_in_screen.dart';
 import '../features/household/data/household_repository.dart';
-import '../features/household/presentation/create_household_screen.dart';
+import '../features/household/presentation/onboarding_screen.dart';
 import '../features/needs/presentation/needs_screen.dart';
+import '../features/profiles/presentation/edit_profile_screen.dart';
 import '../features/reports/presentation/reports_screen.dart';
+import '../features/settings/presentation/settings_screen.dart';
 import '../features/timeline/presentation/timeline_screen.dart';
 import 'shell.dart';
 
@@ -20,6 +22,8 @@ abstract final class Routes {
   static const accounts = '/accounts';
   static const needs = '/needs';
   static const reports = '/reports';
+  static const settings = '/settings';
+  static String editProfile(String id) => '/settings/profiles/$id';
 }
 
 /// Re-runs go_router's redirect whenever auth or household state changes.
@@ -64,7 +68,18 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.signIn, builder: (_, _) => const SignInScreen()),
       GoRoute(
         path: Routes.onboarding,
-        builder: (_, _) => const CreateHouseholdScreen(),
+        builder: (_, _) => const OnboardingScreen(),
+      ),
+      GoRoute(
+        path: Routes.settings,
+        builder: (_, _) => const SettingsScreen(),
+        routes: [
+          GoRoute(
+            path: 'profiles/:id',
+            builder: (_, state) =>
+                EditProfileScreen(profileId: state.pathParameters['id']!),
+          ),
+        ],
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AppShell(shell: shell),

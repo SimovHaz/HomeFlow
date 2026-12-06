@@ -2,14 +2,13 @@
   "@@locale": "en",
   "appTitle": "HomeFlow",
   "tagline": "Your household money journal.",
-  "continueAction": "Continue",
   "signOut": "Sign out",
   "navTimeline": "Timeline",
   "navAccounts": "Accounts",
   "navAdd": "Add",
   "navNeeds": "Needs",
   "navReports": "Reports",
-  "createHouseholdTitle": "Set up your household",
+  "createHouseholdTitle": "Welcome",
   "householdNameLabel": "Household name",
   "yourNameLabel": "Your name",
   "createAction": "Create",
@@ -26,5 +25,67 @@
         "type": "Object"
       }
     }
-  }
+  },
+  "continueWithGoogle": "Continue with Google",
+  "switchProfile": "Switch parent",
+  "enterPinFor": "Enter {name}'s PIN",
+  "@enterPinFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pinLocked": "Too many tries. Wait {seconds} s.",
+  "@pinLocked": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "pinWrong": "Wrong PIN",
+  "retry": "Try again",
+  "editProfile": "Edit profile",
+  "save": "Save",
+  "choosePin": "Choose a PIN",
+  "confirmPin": "Confirm the PIN",
+  "pinMismatch": "The PINs don't match",
+  "nameLabel": "Name",
+  "avatarLabel": "Avatar",
+  "colorLabel": "Colour",
+  "pinLabel": "PIN",
+  "pinExplainer": "Asked when someone switches to your profile on another phone.",
+  "setPinDigits": "Set a {count}-digit PIN",
+  "@setPinDigits": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "changePin": "Change PIN",
+  "removePin": "Remove PIN",
+  "settings": "Settings",
+  "parents": "Parents",
+  "pinIsSet": "PIN set",
+  "inviteParent": "Invite the other parent",
+  "inviteInstructions": "On their phone: sign in, choose “Join” and enter this code.",
+  "inviteExpires": "Valid until {date}",
+  "@inviteExpires": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "copy": "Copy",
+  "done": "Done",
+  "inviteNotFound": "This code doesn't exist",
+  "inviteExpired": "This code has expired",
+  "createHousehold": "Create",
+  "joinHousehold": "Join",
+  "inviteCodeLabel": "Invite code",
+  "inviteCodeInvalid": "Enter the 6-character code",
+  "joinAction": "Join household"
 }

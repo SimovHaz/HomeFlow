@@ -16,9 +16,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tagline => 'Le carnet de dépenses de votre foyer.';
 
   @override
-  String get continueAction => 'Continuer';
-
-  @override
   String get signOut => 'Se déconnecter';
 
   @override
@@ -37,7 +34,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get navReports => 'Bilan';
 
   @override
-  String get createHouseholdTitle => 'Créez votre foyer';
+  String get createHouseholdTitle => 'Bienvenue';
 
   @override
   String get householdNameLabel => 'Nom du foyer';
@@ -70,4 +67,116 @@ class AppLocalizationsFr extends AppLocalizations {
   String somethingWentWrong(Object error) {
     return 'Une erreur est survenue : $error';
   }
+
+  @override
+  String get continueWithGoogle => 'Continuer avec Google';
+
+  @override
+  String get switchProfile => 'Changer de parent';
+
+  @override
+  String enterPinFor(String name) {
+    return 'Code PIN de $name';
+  }
+
+  @override
+  String pinLocked(int seconds) {
+    return 'Trop d\'essais. Patientez $seconds s.';
+  }
+
+  @override
+  String get pinWrong => 'Code incorrect';
+
+  @override
+  String get retry => 'Réessayer';
+
+  @override
+  String get editProfile => 'Modifier le profil';
+
+  @override
+  String get save => 'Enregistrer';
+
+  @override
+  String get choosePin => 'Choisissez un code';
+
+  @override
+  String get confirmPin => 'Confirmez le code';
+
+  @override
+  String get pinMismatch => 'Les codes ne correspondent pas';
+
+  @override
+  String get nameLabel => 'Prénom';
+
+  @override
+  String get avatarLabel => 'Avatar';
+
+  @override
+  String get colorLabel => 'Couleur';
+
+  @override
+  String get pinLabel => 'Code PIN';
+
+  @override
+  String get pinExplainer =>
+      'Demandé quand quelqu\'un passe sur votre profil depuis un autre téléphone.';
+
+  @override
+  String setPinDigits(int count) {
+    return 'Définir un code à $count chiffres';
+  }
+
+  @override
+  String get changePin => 'Modifier le code';
+
+  @override
+  String get removePin => 'Supprimer le code';
+
+  @override
+  String get settings => 'Réglages';
+
+  @override
+  String get parents => 'Parents';
+
+  @override
+  String get pinIsSet => 'Code activé';
+
+  @override
+  String get inviteParent => 'Inviter l\'autre parent';
+
+  @override
+  String get inviteInstructions =>
+      'Sur son téléphone : se connecter, choisir « Rejoindre » et saisir ce code.';
+
+  @override
+  String inviteExpires(String date) {
+    return 'Valable jusqu\'au $date';
+  }
+
+  @override
+  String get copy => 'Copier';
+
+  @override
+  String get done => 'Terminé';
+
+  @override
+  String get inviteNotFound => 'Ce code n\'existe pas';
+
+  @override
+  String get inviteExpired => 'Ce code a expiré';
+
+  @override
+  String get createHousehold => 'Créer';
+
+  @override
+  String get joinHousehold => 'Rejoindre';
+
+  @override
+  String get inviteCodeLabel => 'Code d\'invitation';
+
+  @override
+  String get inviteCodeInvalid => 'Saisissez le code à 6 caractères';
+
+  @override
+  String get joinAction => 'Rejoindre le foyer';
 }

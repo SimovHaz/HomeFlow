@@ -17,7 +17,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   Future<void> _continue() async {
     setState(() => _busy = true);
     try {
-      await ref.read(authRepositoryProvider).signInAnonymously();
+      await ref.read(authRepositoryProvider).signInWithGoogle();
       // The router redirects once the auth state changes.
     } catch (e) {
       if (!mounted) return;
@@ -54,7 +54,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                         dimension: 20,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : Text(l10n.continueAction),
+                    : Text(l10n.continueWithGoogle),
               ),
             ],
           ),

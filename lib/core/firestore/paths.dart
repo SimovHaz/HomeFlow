@@ -2,6 +2,7 @@
 /// household so security rules can scope access with one membership check.
 abstract final class FsPaths {
   static const households = 'households';
+  static const invites = 'invites';
   static String household(String hid) => '$households/$hid';
   static String members(String hid) => '${household(hid)}/members';
   static String profiles(String hid) => '${household(hid)}/profiles';

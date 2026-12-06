@@ -109,12 +109,6 @@ abstract class AppLocalizations {
   /// **'Your household money journal.'**
   String get tagline;
 
-  /// No description provided for @continueAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Continue'**
-  String get continueAction;
-
   /// No description provided for @signOut.
   ///
   /// In en, this message translates to:
@@ -154,7 +148,7 @@ abstract class AppLocalizations {
   /// No description provided for @createHouseholdTitle.
   ///
   /// In en, this message translates to:
-  /// **'Set up your household'**
+  /// **'Welcome'**
   String get createHouseholdTitle;
 
   /// No description provided for @householdNameLabel.
@@ -216,6 +210,210 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Something went wrong: {error}'**
   String somethingWentWrong(Object error);
+
+  /// No description provided for @continueWithGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Google'**
+  String get continueWithGoogle;
+
+  /// No description provided for @switchProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch parent'**
+  String get switchProfile;
+
+  /// No description provided for @enterPinFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter {name}\'s PIN'**
+  String enterPinFor(String name);
+
+  /// No description provided for @pinLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many tries. Wait {seconds} s.'**
+  String pinLocked(int seconds);
+
+  /// No description provided for @pinWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong PIN'**
+  String get pinWrong;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get retry;
+
+  /// No description provided for @editProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit profile'**
+  String get editProfile;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @choosePin.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a PIN'**
+  String get choosePin;
+
+  /// No description provided for @confirmPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm the PIN'**
+  String get confirmPin;
+
+  /// No description provided for @pinMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The PINs don\'t match'**
+  String get pinMismatch;
+
+  /// No description provided for @nameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get nameLabel;
+
+  /// No description provided for @avatarLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Avatar'**
+  String get avatarLabel;
+
+  /// No description provided for @colorLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour'**
+  String get colorLabel;
+
+  /// No description provided for @pinLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'PIN'**
+  String get pinLabel;
+
+  /// No description provided for @pinExplainer.
+  ///
+  /// In en, this message translates to:
+  /// **'Asked when someone switches to your profile on another phone.'**
+  String get pinExplainer;
+
+  /// No description provided for @setPinDigits.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a {count}-digit PIN'**
+  String setPinDigits(int count);
+
+  /// No description provided for @changePin.
+  ///
+  /// In en, this message translates to:
+  /// **'Change PIN'**
+  String get changePin;
+
+  /// No description provided for @removePin.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove PIN'**
+  String get removePin;
+
+  /// No description provided for @settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settings;
+
+  /// No description provided for @parents.
+  ///
+  /// In en, this message translates to:
+  /// **'Parents'**
+  String get parents;
+
+  /// No description provided for @pinIsSet.
+  ///
+  /// In en, this message translates to:
+  /// **'PIN set'**
+  String get pinIsSet;
+
+  /// No description provided for @inviteParent.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite the other parent'**
+  String get inviteParent;
+
+  /// No description provided for @inviteInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'On their phone: sign in, choose “Join” and enter this code.'**
+  String get inviteInstructions;
+
+  /// No description provided for @inviteExpires.
+  ///
+  /// In en, this message translates to:
+  /// **'Valid until {date}'**
+  String inviteExpires(String date);
+
+  /// No description provided for @copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get copy;
+
+  /// No description provided for @done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get done;
+
+  /// No description provided for @inviteNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This code doesn\'t exist'**
+  String get inviteNotFound;
+
+  /// No description provided for @inviteExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'This code has expired'**
+  String get inviteExpired;
+
+  /// No description provided for @createHousehold.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get createHousehold;
+
+  /// No description provided for @joinHousehold.
+  ///
+  /// In en, this message translates to:
+  /// **'Join'**
+  String get joinHousehold;
+
+  /// No description provided for @inviteCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite code'**
+  String get inviteCodeLabel;
+
+  /// No description provided for @inviteCodeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 6-character code'**
+  String get inviteCodeInvalid;
+
+  /// No description provided for @joinAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Join household'**
+  String get joinAction;
 }
 
 class _AppLocalizationsDelegate

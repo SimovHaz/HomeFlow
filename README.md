@@ -11,6 +11,7 @@ Flutter (iOS + Android) on Firebase.
 | State management | [Riverpod 3](https://riverpod.dev) (`flutter_riverpod`, no codegen) |
 | Routing | [go_router](https://pub.dev/packages/go_router), `StatefulShellRoute` for the bottom nav |
 | Localisation | `gen-l10n`, English / French / Arabic (RTL), ARB files in `lib/l10n/` |
+| Sign-in | Google only (`google_sign_in` → Firebase Auth). Free, works for sideloaded builds |
 | Backend | Firebase **Spark (free) plan**: Auth, Cloud Firestore (offline persistence on by default), Crashlytics later |
 | No server code | No Cloud Functions or Scheduler (they need Blaze). Recurring payments and PIN checks run in the app; security rules are the server-side guard |
 | Reminders | Local notifications scheduled on each phone (phase 7), not FCM |
@@ -39,7 +40,8 @@ Features: `auth`, `household`, `profiles`, `accounts`, `categories`,
 Everything is scoped under one household so a single membership check secures it.
 
 ```
-households/{hid}                    name, currency, memberUids[]
+invites/{code}                      householdId, householdName, createdByUid, expiresAt
+households/{hid}                    name, currency, memberUids[], joinCode
   members/{uid}                     Firebase Auth user with access (+ last profile used)
   profiles/{pid}                    parent: name, avatar, color, ownerUid, pinLength
   profileSecrets/{pid}              salted PBKDF2 PIN hash, verified on device
@@ -89,21 +91,50 @@ Key rules the code relies on:
    dart pub global activate flutterfire_cli
    firebase login
    ```
-2. From the repo root, connect your Firebase project:
+2. In the Firebase console:
+   - **Authentication → Sign-in method → Google**: enable it.
+   - **Firestore Database**: create it (production mode).
+3. Android only: register your debug signing SHA-1 so Google sign-in works.
+   ```sh
+   keytool -list -v -alias androiddebugkey -storepass android \
+     -keystore ~/.android/debug.keystore | grep SHA1
+   ```
+   Add it under **Project settings → Your apps → Android app → SHA
+   certificate fingerprints**. Do this before step 4 so
+   `google-services.json` includes the OAuth clients.
+4. From the repo root, connect the app (after enabling Google, so the config
+   files contain the OAuth client IDs):
    ```sh
    flutterfire configure --project=<your-project-id> --platforms=ios,android
    ```
    This overwrites `lib/firebase_options.dart` and writes
    `ios/Runner/GoogleService-Info.plist` and `android/app/google-services.json`.
    These hold client identifiers, not secrets.
-3. In the Firebase console, create a **Firestore** database and enable
-   **Authentication → Anonymous** (temporary, until phase 2 adds Google
-   sign-in).
-4. Deploy the rules: `firebase deploy --only firestore:rules`
-5. `flutter pub get && flutter run`
+5. iOS only: add the reversed client ID as a URL scheme so Google can hand
+   control back to the app. Copy `REVERSED_CLIENT_ID` from
+   `GoogleService-Info.plist` into `ios/Runner/Info.plist`:
+   ```xml
+   <key>CFBundleURLTypes</key>
+   <array>
+     <dict>
+       <key>CFBundleURLSchemes</key>
+       <array>
+         <string>com.googleusercontent.apps.XXXXXXXX</string>
+       </array>
+     </dict>
+   </array>
+   ```
+6. Deploy the rules: `firebase deploy --only firestore:rules`
+7. `flutter pub get && flutter run`
 
-Without step 2 the app still builds and launches into a "Firebase is not
+Without step 4 the app still builds and launches into a "Firebase is not
 configured" screen.
+
+### Second parent
+
+In **Settings → Invite the other parent**, the app shows a 6-character code
+valid for 48 hours. On the other phone: sign in with Google, choose **Join**,
+enter the code. The invite is consumed when used.
 
 ## Development
 
@@ -111,4 +142,7 @@ configured" screen.
 flutter analyze
 flutter test
 flutter gen-l10n   # after editing lib/l10n/*.arb (also runs on pub get/build)
+
+# Firestore security rules, against the local emulator (needs Java + Node)
+cd rules_test && npm install && npm test
 ```
