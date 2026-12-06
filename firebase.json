@@ -1,5 +1,33 @@
 {
   "firestore": {
     "rules": "firestore.rules"
+  },
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "homeflow-47214",
+          "appId": "1:248438927439:android:3bde06197b7e31299efa3a",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "ios": {
+        "default": {
+          "projectId": "homeflow-47214",
+          "appId": "1:248438927439:ios:4ce5d61230428ee89efa3a",
+          "uploadDebugSymbols": false,
+          "fileOutput": "ios/Runner/GoogleService-Info.plist"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "homeflow-47214",
+          "configurations": {
+            "android": "1:248438927439:android:3bde06197b7e31299efa3a",
+            "ios": "1:248438927439:ios:4ce5d61230428ee89efa3a"
+          }
+        }
+      }
+    }
   }
 }

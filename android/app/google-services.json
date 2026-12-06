@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "248438927439",
+    "project_id": "homeflow-47214",
+    "storage_bucket": "homeflow-47214.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:248438927439:android:3bde06197b7e31299efa3a",
+        "android_client_info": {
+          "package_name": "com.simovhaz.homeflow"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "248438927439-0gvl8hfe8ht87raac7mpoegnpgihuoaf.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.simovhaz.homeflow",
+            "certificate_hash": "11f5cf1a3ac3a0a03c228dfb26f40b8a337898c5"
+          }
+        },
+        {
+          "client_id": "248438927439-knfbem8qq4m26i5oamgbrne1658gjbmo.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAMK91AennyWQZodiZSJbMtcbNcLAFy3JU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "248438927439-knfbem8qq4m26i5oamgbrne1658gjbmo.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "248438927439-tijguve3j3sdpukqbf440qdkvhhvqoud.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.simovhaz.homeflow"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
