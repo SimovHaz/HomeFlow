@@ -2,7 +2,10 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/firebase/firebase_providers.dart';
+import '../../../core/firestore/paths.dart';
 import '../../auth/data/auth_repository.dart';
+import '../../categories/domain/category.dart';
+import '../../profiles/domain/profile.dart';
 import '../domain/household.dart';
 
 class HouseholdRepository {
@@ -10,31 +13,58 @@ class HouseholdRepository {
 
   final FirebaseFirestore _db;
 
-  CollectionReference<Map<String, Object?>> get _households =>
-      _db.collection('households');
-
-  /// The first household the user belongs to, or null.
-  /// GUESS: one household per user for now.
-  Stream<Household?> watchHouseholdFor(String uid) => _households
-      .where('memberIds', arrayContains: uid)
+  /// The household this user belongs to, or null.
+  /// Assumes one household per user.
+  Stream<Household?> watchHouseholdFor(String uid) => _db
+      .collection(FsPaths.households)
+      .where('memberUids', arrayContains: uid)
       .limit(1)
       .snapshots()
-      .map((s) => s.docs.isEmpty ? null : Household.fromDoc(s.docs.first));
+      .map(
+        (s) => s.docs.isEmpty
+            ? null
+            : Household.fromJson(s.docs.first.id, s.docs.first.data()),
+      );
 
+  /// Creates the household, its first member and profile, and seeds the
+  /// default categories, in one atomic batch.
   Future<void> create({
-    required String name,
-    required Member owner,
+    required String uid,
+    required String householdName,
+    required String profileName,
     String currency = 'EUR',
-  }) {
-    final doc = _households.doc();
-    return doc.set({
-      ...Household(id: doc.id, name: name, currency: currency, members: [owner])
-          .toJson(),
-      'createdAt': FieldValue.serverTimestamp(),
-    });
+  }) async {
+    final householdRef = _db.collection(FsPaths.households).doc();
+    final hid = householdRef.id;
+    final profileRef = _db.collection(FsPaths.profiles(hid)).doc();
+    final batch = _db.batch()
+      ..set(householdRef, {
+        ...Household(
+          id: hid,
+          name: householdName,
+          currency: currency,
+          memberUids: [uid],
+        ).toJson(),
+        'createdAt': FieldValue.serverTimestamp(),
+      })
+      ..set(
+        _db.collection(FsPaths.members(hid)).doc(uid),
+        Member(uid: uid, lastProfileId: profileRef.id).toJson(),
+      )
+      ..set(
+        profileRef,
+        Profile(
+          id: profileRef.id,
+          name: profileName,
+          avatar: '🙂',
+          color: 0xFF2E7D6B,
+        ).toJson(),
+      );
+    for (final c in defaultCategories) {
+      batch.set(_db.collection(FsPaths.categories(hid)).doc(c.id), c.toJson());
+    }
+    await batch.commit();
   }
-
-  // TODO: inviting the second parent (invite code / link) — product decision.
 }
 
 final householdRepositoryProvider = Provider<HouseholdRepository>(

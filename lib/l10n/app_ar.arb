@@ -1,0 +1,23 @@
+{
+  "@@locale": "ar",
+  "appTitle": "HomeFlow",
+  "tagline": "دفتر مصاريف عائلتك.",
+  "continueAction": "متابعة",
+  "signOut": "تسجيل الخروج",
+  "navTimeline": "السجل",
+  "navAccounts": "الحسابات",
+  "navAdd": "إضافة",
+  "navNeeds": "المشتريات",
+  "navReports": "التقارير",
+  "createHouseholdTitle": "أنشئ أسرتك",
+  "householdNameLabel": "اسم الأسرة",
+  "yourNameLabel": "اسمك",
+  "createAction": "إنشاء",
+  "requiredField": "مطلوب",
+  "comingSoon": "قريبًا",
+  "txExpense": "مصروف",
+  "txWithdrawal": "مبلغ مسحوب",
+  "txDeposit": "مبلغ مضاف",
+  "txTransfer": "تحويل",
+  "somethingWentWrong": "حدث خطأ: {error}"
+}

@@ -31,10 +31,7 @@ class FirebaseSetupScreen extends StatelessWidget {
                   'then restart the app. See README.md for details.',
                 ),
                 const SizedBox(height: 24),
-                Text(
-                  '$error',
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
+                Text('$error', style: Theme.of(context).textTheme.bodySmall),
               ],
             ),
           ),

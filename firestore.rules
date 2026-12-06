@@ -1,36 +1,88 @@
 rules_version = '2';
 
-// Starter rules: only household members can read/write their household and
-// its expenses. Deploy with `firebase deploy --only firestore:rules`.
+// Everything lives under households/{hid}; access = being in memberUids.
+// Cloud Functions use the Admin SDK and bypass these rules.
+// Deploy with `firebase deploy --only firestore:rules`.
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() {
       return request.auth != null;
     }
 
-    function isMember(householdId) {
-      return signedIn() && request.auth.uid in
-        get(/databases/$(database)/documents/households/$(householdId)).data.memberIds;
+    function householdPath(hid) {
+      return /databases/$(database)/documents/households/$(hid);
     }
 
-    match /households/{householdId} {
-      allow read: if signedIn() && request.auth.uid in resource.data.memberIds;
-      // The creator must be the only initial member.
+    function isMember(hid) {
+      return signedIn() && request.auth.uid in get(householdPath(hid)).data.memberUids;
+    }
+
+    // getAfter: lets the onboarding batch create the household and its
+    // first subdocuments atomically.
+    function isMemberAfter(hid) {
+      return signedIn() && request.auth.uid in getAfter(householdPath(hid)).data.memberUids;
+    }
+
+    match /households/{hid} {
+      allow read: if signedIn() && request.auth.uid in resource.data.memberUids;
       allow create: if signedIn()
-        && request.resource.data.memberIds == [request.auth.uid];
-      // TODO: tighten once the invite flow exists (who may add members).
-      allow update: if signedIn() && request.auth.uid in resource.data.memberIds;
+        && request.resource.data.memberUids == [request.auth.uid];
+      // Membership changes go through an invite Cloud Function (phase 2).
+      allow update: if isMember(hid)
+        && request.resource.data.memberUids == resource.data.memberUids;
       allow delete: if false;
 
-      match /expenses/{expenseId} {
-        allow read, delete: if isMember(householdId);
-        allow create: if isMember(householdId)
-          && request.resource.data.createdBy == request.auth.uid
+      match /members/{uid} {
+        allow read: if isMember(hid);
+        allow write: if isMemberAfter(hid) && uid == request.auth.uid;
+      }
+
+      // PIN hashes and attempt counters: Cloud Functions only.
+      match /profileSecrets/{pid} {
+        allow read, write: if false;
+      }
+
+      match /profiles/{pid} {
+        allow read: if isMember(hid);
+        // pinLength is managed by the setPin function.
+        allow create: if isMemberAfter(hid)
+          && request.resource.data.get('pinLength', null) == null;
+        allow update: if isMember(hid)
+          && request.resource.data.get('pinLength', null) == resource.data.get('pinLength', null);
+        allow delete: if false;
+      }
+
+      match /categories/{cid} {
+        allow read: if isMember(hid);
+        allow write: if isMemberAfter(hid);
+      }
+
+      match /accounts/{aid} {
+        allow read, write: if isMember(hid);
+      }
+
+      match /transactions/{tid} {
+        allow read: if isMember(hid);
+        allow create: if isMember(hid)
+          && request.resource.data.createdByUid == request.auth.uid
           && request.resource.data.amountMinor is int
-          && request.resource.data.amountMinor > 0
-          && request.resource.data.payerId in
-            get(/databases/$(database)/documents/households/$(householdId)).data.memberIds;
-        allow update: if isMember(householdId);
+          // Recurring occurrences are created by Cloud Functions only.
+          && request.resource.data.source != 'recurring';
+        allow update, delete: if isMember(hid);
+      }
+
+      match /recurringPayments/{rid} {
+        allow read, write: if isMember(hid);
+
+        match /versions/{vid} {
+          allow read, create: if isMember(hid);
+          // Append-only history.
+          allow update, delete: if false;
+        }
+      }
+
+      match /needs/{nid} {
+        allow read, write: if isMember(hid);
       }
     }
   }

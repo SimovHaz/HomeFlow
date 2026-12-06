@@ -1,65 +1,108 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/accounts/presentation/accounts_screen.dart';
 import '../features/auth/data/auth_repository.dart';
 import '../features/auth/presentation/sign_in_screen.dart';
-import '../features/expenses/presentation/add_expense_screen.dart';
-import '../features/household/presentation/home_screen.dart';
+import '../features/household/data/household_repository.dart';
+import '../features/household/presentation/create_household_screen.dart';
+import '../features/needs/presentation/needs_screen.dart';
+import '../features/reports/presentation/reports_screen.dart';
+import '../features/timeline/presentation/timeline_screen.dart';
+import 'shell.dart';
 
 abstract final class Routes {
+  static const splash = '/splash';
   static const signIn = '/sign-in';
-  static const home = '/';
-  static const addExpense = '/expenses/new';
+  static const onboarding = '/onboarding';
+  static const timeline = '/';
+  static const accounts = '/accounts';
+  static const needs = '/needs';
+  static const reports = '/reports';
+}
+
+/// Re-runs go_router's redirect whenever auth or household state changes.
+class _RouterRefresh extends ChangeNotifier {
+  _RouterRefresh(Ref ref) {
+    ref.listen(authStateProvider, (_, _) => notifyListeners());
+    ref.listen(currentHouseholdProvider, (_, _) => notifyListeners());
+  }
 }
 
 final routerProvider = Provider<GoRouter>((ref) {
-  final auth = ref.watch(authRepositoryProvider);
-  final refresh = _StreamListenable(auth.authStateChanges());
+  final refresh = _RouterRefresh(ref);
   ref.onDispose(refresh.dispose);
 
   return GoRouter(
-    initialLocation: Routes.home,
+    initialLocation: Routes.timeline,
     refreshListenable: refresh,
     redirect: (context, state) {
-      final signedIn = auth.currentUser != null;
-      final onSignIn = state.matchedLocation == Routes.signIn;
-      if (!signedIn) return onSignIn ? null : Routes.signIn;
-      if (onSignIn) return Routes.home;
+      final auth = ref.read(authStateProvider);
+      final household = ref.read(currentHouseholdProvider);
+      final loc = state.matchedLocation;
+
+      String? go(String target) => loc == target ? null : target;
+
+      if (auth.isLoading) return go(Routes.splash);
+      if (auth.value == null) return go(Routes.signIn);
+      if (household.isLoading && !household.hasValue) return go(Routes.splash);
+      if (household.value == null) return go(Routes.onboarding);
+      if (loc == Routes.splash ||
+          loc == Routes.signIn ||
+          loc == Routes.onboarding) {
+        return Routes.timeline;
+      }
       return null;
     },
     routes: [
       GoRoute(
-        path: Routes.signIn,
-        builder: (context, state) => const SignInScreen(),
+        path: Routes.splash,
+        builder: (_, _) =>
+            const Scaffold(body: Center(child: CircularProgressIndicator())),
       ),
+      GoRoute(path: Routes.signIn, builder: (_, _) => const SignInScreen()),
       GoRoute(
-        path: Routes.home,
-        builder: (context, state) => const HomeScreen(),
-        routes: [
-          GoRoute(
-            path: 'expenses/new',
-            builder: (context, state) => const AddExpenseScreen(),
+        path: Routes.onboarding,
+        builder: (_, _) => const CreateHouseholdScreen(),
+      ),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, shell) => AppShell(shell: shell),
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.timeline,
+                builder: (_, _) => const TimelineScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.accounts,
+                builder: (_, _) => const AccountsScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.needs,
+                builder: (_, _) => const NeedsScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.reports,
+                builder: (_, _) => const ReportsScreen(),
+              ),
+            ],
           ),
         ],
       ),
     ],
   );
 });
-
-/// Bridges a stream to a [Listenable] so go_router re-runs `redirect`.
-class _StreamListenable extends ChangeNotifier {
-  _StreamListenable(Stream<Object?> stream) {
-    _sub = stream.listen((_) => notifyListeners());
-  }
-
-  late final StreamSubscription<Object?> _sub;
-
-  @override
-  void dispose() {
-    _sub.cancel();
-    super.dispose();
-  }
-}

@@ -1,0 +1,19 @@
+/// Single source of truth for Firestore paths. Everything lives under a
+/// household so security rules can scope access with one membership check.
+abstract final class FsPaths {
+  static const households = 'households';
+  static String household(String hid) => '$households/$hid';
+  static String members(String hid) => '${household(hid)}/members';
+  static String profiles(String hid) => '${household(hid)}/profiles';
+
+  /// Server-only (PIN hashes, attempt counters). Clients can't read it.
+  static String profileSecrets(String hid) =>
+      '${household(hid)}/profileSecrets';
+  static String accounts(String hid) => '${household(hid)}/accounts';
+  static String transactions(String hid) => '${household(hid)}/transactions';
+  static String categories(String hid) => '${household(hid)}/categories';
+  static String recurring(String hid) => '${household(hid)}/recurringPayments';
+  static String recurringVersions(String hid, String rid) =>
+      '${recurring(hid)}/$rid/versions';
+  static String needs(String hid) => '${household(hid)}/needs';
+}

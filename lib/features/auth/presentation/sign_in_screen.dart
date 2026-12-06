@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../l10n/gen/app_localizations.dart';
 import '../data/auth_repository.dart';
 
 class SignInScreen extends ConsumerStatefulWidget {
@@ -20,8 +21,11 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
       // The router redirects once the auth state changes.
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('Sign-in failed: $e')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context).somethingWentWrong(e)),
+        ),
+      );
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -30,6 +34,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       body: SafeArea(
         child: Padding(
@@ -38,12 +43,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('HomeFlow', style: textTheme.displaySmall),
+              Text(l10n.appTitle, style: textTheme.displaySmall),
               const SizedBox(height: 8),
-              Text(
-                'Track who spends what in your household.',
-                style: textTheme.bodyLarge,
-              ),
+              Text(l10n.tagline, style: textTheme.bodyLarge),
               const SizedBox(height: 48),
               FilledButton(
                 onPressed: _busy ? null : _continue,
@@ -52,7 +54,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                         dimension: 20,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : const Text('Continue'),
+                    : Text(l10n.continueAction),
               ),
             ],
           ),

@@ -1,0 +1,30 @@
+{
+  "@@locale": "en",
+  "appTitle": "HomeFlow",
+  "tagline": "Your household money journal.",
+  "continueAction": "Continue",
+  "signOut": "Sign out",
+  "navTimeline": "Timeline",
+  "navAccounts": "Accounts",
+  "navAdd": "Add",
+  "navNeeds": "Needs",
+  "navReports": "Reports",
+  "createHouseholdTitle": "Set up your household",
+  "householdNameLabel": "Household name",
+  "yourNameLabel": "Your name",
+  "createAction": "Create",
+  "requiredField": "Required",
+  "comingSoon": "Coming soon",
+  "txExpense": "Expense",
+  "txWithdrawal": "Money taken",
+  "txDeposit": "Money added",
+  "txTransfer": "Transfer",
+  "somethingWentWrong": "Something went wrong: {error}",
+  "@somethingWentWrong": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  }
+}

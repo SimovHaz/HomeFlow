@@ -1,65 +1,52 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../../core/firestore/json.dart';
 
-/// A parent (or any adult) who pays for things in the household.
-class Member {
-  const Member({required this.uid, required this.displayName});
-
-  final String uid;
-  final String displayName;
-
-  Map<String, Object?> toJson() => {'displayName': displayName};
-
-  factory Member.fromJson(String uid, Map<String, Object?> json) =>
-      Member(uid: uid, displayName: json['displayName'] as String? ?? '');
-}
-
-/// Firestore: `households/{id}`.
+/// `households/{id}`: the shared workspace.
 ///
-/// `memberIds` is denormalised from `members` so we can query
-/// `where('memberIds', arrayContains: uid)` and use it in security rules.
+/// `memberUids` lists Firebase Auth users allowed in. It's denormalised from
+/// the `members` subcollection so we can query by it and check it in rules.
 class Household {
   const Household({
     required this.id,
     required this.name,
     required this.currency,
-    required this.members,
+    required this.memberUids,
   });
 
   final String id;
   final String name;
 
-  /// ISO 4217 code. GUESS: one currency per household (EUR by default).
+  /// ISO 4217. One currency per household.
   final String currency;
-  final List<Member> members;
+  final List<String> memberUids;
 
-  Member? memberById(String uid) {
-    for (final m in members) {
-      if (m.uid == uid) return m;
-    }
-    return null;
-  }
+  Json toJson() => {
+    'name': name,
+    'currency': currency,
+    'memberUids': memberUids,
+  };
 
-  Map<String, Object?> toJson() => {
-        'name': name,
-        'currency': currency,
-        'memberIds': [for (final m in members) m.uid],
-        'members': {for (final m in members) m.uid: m.toJson()},
-      };
+  factory Household.fromJson(String id, Json json) => Household(
+    id: id,
+    name: json['name'] as String? ?? '',
+    currency: json['currency'] as String? ?? 'EUR',
+    memberUids: List<String>.from(json['memberUids'] as List? ?? const []),
+  );
+}
 
-  factory Household.fromJson(String id, Map<String, Object?> json) {
-    final rawMembers =
-        (json['members'] as Map<String, Object?>?) ?? const <String, Object?>{};
-    return Household(
-      id: id,
-      name: json['name'] as String? ?? '',
-      currency: json['currency'] as String? ?? 'EUR',
-      members: [
-        for (final e in rawMembers.entries)
-          Member.fromJson(e.key, (e.value as Map).cast<String, Object?>()),
-      ]..sort((a, b) => a.displayName.compareTo(b.displayName)),
-    );
-  }
+/// `households/{hid}/members/{uid}`: a signed-in device/user with access.
+///
+/// Members (Firebase Auth identities) are distinct from profiles (the parents
+/// shown in the UI). A shared tablet is one member switching between profiles.
+class Member {
+  const Member({required this.uid, this.lastProfileId});
 
-  factory Household.fromDoc(DocumentSnapshot<Map<String, Object?>> doc) =>
-      Household.fromJson(doc.id, doc.data() ?? const {});
+  final String uid;
+
+  /// Profile last used on this member's device, for quick resume.
+  final String? lastProfileId;
+
+  Json toJson() => {'lastProfileId': lastProfileId};
+
+  factory Member.fromJson(String uid, Json json) =>
+      Member(uid: uid, lastProfileId: json['lastProfileId'] as String?);
 }

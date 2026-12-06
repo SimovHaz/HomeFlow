@@ -1,0 +1,23 @@
+{
+  "@@locale": "fr",
+  "appTitle": "HomeFlow",
+  "tagline": "Le carnet de dépenses de votre foyer.",
+  "continueAction": "Continuer",
+  "signOut": "Se déconnecter",
+  "navTimeline": "Journal",
+  "navAccounts": "Comptes",
+  "navAdd": "Ajouter",
+  "navNeeds": "À acheter",
+  "navReports": "Bilan",
+  "createHouseholdTitle": "Créez votre foyer",
+  "householdNameLabel": "Nom du foyer",
+  "yourNameLabel": "Votre prénom",
+  "createAction": "Créer",
+  "requiredField": "Obligatoire",
+  "comingSoon": "Bientôt disponible",
+  "txExpense": "Dépense",
+  "txWithdrawal": "Argent retiré",
+  "txDeposit": "Argent ajouté",
+  "txTransfer": "Virement",
+  "somethingWentWrong": "Une erreur est survenue : {error}"
+}
