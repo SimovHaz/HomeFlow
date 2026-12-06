@@ -93,6 +93,21 @@ const defaultCategories = <Category>[
     color: 0xFF1E88E5,
     sortOrder: 3,
   ),
+  // Same sort order as Transport: ties are ordered by name.
+  Category(
+    id: 'fuel',
+    name: 'Fuel',
+    emoji: '⛽',
+    color: 0xFF546E7A,
+    sortOrder: 3,
+  ),
+  Category(
+    id: 'vehicle',
+    name: 'Vehicle',
+    emoji: '🔧',
+    color: 0xFF3949AB,
+    sortOrder: 3,
+  ),
   Category(
     id: 'kids',
     name: 'Kids',
@@ -185,5 +200,8 @@ List<Category> withDefaultCategories(Iterable<Category> stored) {
     ...stored,
     for (final c in defaultCategories)
       if (!ids.contains(c.id)) c,
-  ]..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+  ]..sort((a, b) {
+    final o = a.sortOrder.compareTo(b.sortOrder);
+    return o != 0 ? o : a.name.compareTo(b.name);
+  });
 }

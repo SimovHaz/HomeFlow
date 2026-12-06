@@ -739,4 +739,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get amountVariesHelp =>
       'في موعده ينتظر في السجل لتُدخل المبلغ الفعلي.';
+
+  @override
+  String get catFuel => 'وقود';
+
+  @override
+  String get catVehicle => 'السيارة والإصلاحات';
 }

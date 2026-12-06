@@ -1416,6 +1416,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'On the due date it waits in the timeline so you can enter the real amount.'**
   String get amountVariesHelp;
+
+  /// No description provided for @catFuel.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel'**
+  String get catFuel;
+
+  /// No description provided for @catVehicle.
+  ///
+  /// In en, this message translates to:
+  /// **'Car & repairs'**
+  String get catVehicle;
 }
 
 class _AppLocalizationsDelegate

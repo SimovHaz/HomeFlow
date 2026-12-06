@@ -219,5 +219,7 @@
   "amountFixed": "Fixe",
   "amountVaries": "Variable",
   "amountFixedHelp": "Enregistré automatiquement à l'échéance, à la prochaine ouverture de l'app.",
-  "amountVariesHelp": "À l'échéance, il attend dans le fil pour que vous saisissiez le montant réel."
+  "amountVariesHelp": "À l'échéance, il attend dans le fil pour que vous saisissiez le montant réel.",
+  "catFuel": "Carburant",
+  "catVehicle": "Voiture & réparations"
 }

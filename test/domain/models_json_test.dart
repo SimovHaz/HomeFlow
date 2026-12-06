@@ -52,4 +52,15 @@ void main() {
     final ids = defaultCategories.map((c) => c.id).toSet();
     expect(ids.length, defaultCategories.length);
   });
+
+  test('older households get new seeded categories, next to Transport', () {
+    final stored = [
+      for (final c in defaultCategories)
+        if (c.id != 'fuel' && c.id != 'vehicle' && c.id != 'salary') c,
+    ];
+    final ids = withDefaultCategories(stored).map((c) => c.id).toList();
+    expect(ids, containsAll(['fuel', 'vehicle', 'salary']));
+    expect(ids.indexOf('fuel'), ids.indexOf('transport') - 1);
+    expect(ids.indexOf('vehicle'), ids.indexOf('transport') + 1);
+  });
 }

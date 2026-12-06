@@ -741,4 +741,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get amountVariesHelp =>
       'On the due date it waits in the timeline so you can enter the real amount.';
+
+  @override
+  String get catFuel => 'Fuel';
+
+  @override
+  String get catVehicle => 'Car & repairs';
 }

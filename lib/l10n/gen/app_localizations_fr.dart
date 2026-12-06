@@ -742,4 +742,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get amountVariesHelp =>
       'À l\'échéance, il attend dans le fil pour que vous saisissiez le montant réel.';
+
+  @override
+  String get catFuel => 'Carburant';
+
+  @override
+  String get catVehicle => 'Voiture & réparations';
 }
